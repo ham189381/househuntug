@@ -1,0 +1,30 @@
+# render.yaml - Configuration for Render deployment
+services:
+  - type: web
+    name: house-rental-broker
+    runtime: python
+    repo: https://github.com/YOUR_USERNAME/house-rental-broker
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: house-rental-db
+          property: connectionString
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+databases:
+  - name: house-rental-db
+    plan: free
+    databaseName: house_rental_db
+    user: postgres

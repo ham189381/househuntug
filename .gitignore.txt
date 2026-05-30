@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Flask
+instance/
+.webassets-cache
+.env
+.secret_key
+.flaskenv
+
+# Database files (JSON files from your app)
+*.db
+*.sqlite
+*.sqlite3
+houses.json
+landlords.json
+
+# Uploaded media files
+static/uploads/
+*.jpg
+*.png
+*.jpeg
+*.gif
+*.mp4
+*.mov
+*.webm
+!static/uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.development
+
+# Secret keys
+secret_key.txt
+.secret_key
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Cloudinary local cache
+.cloudinary_cache/
+
+# PostgreSQL local files
+*.pgdata
+
+# Backup files
+*.bak
+*.backup
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

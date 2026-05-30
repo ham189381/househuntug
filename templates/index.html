@@ -1,0 +1,497 @@
+<!-- templates/index.html (Updated with Property Type Dropdown) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental House Broker - Find Your Dream Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .filters-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .filter-group {
+            margin-bottom: 15px;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        select, .search-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .btn-reset {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-reset:hover {
+            background: #5a6268;
+        }
+        .filter-stats {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .hero-section {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .hero-section h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .houses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .house-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .house-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .house-thumb {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .house-info {
+            padding: 15px;
+        }
+        .house-info h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .location {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #28a745;
+            margin: 10px 0;
+        }
+        .rooms {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 5px 0;
+        }
+        .description {
+            color: #555;
+            font-size: 0.9rem;
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+        .landlord {
+            font-size: 0.85rem;
+            color: #667eea;
+            margin-top: 5px;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .status.available {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.rented {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .btn-view-details {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .btn-view-details:hover {
+            background: #5a67d8;
+        }
+        .no-image {
+            height: 200px;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+        .no-houses {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 12px;
+            grid-column: 1 / -1;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .btn-login {
+            background: transparent;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            border: 2px solid white;
+            transition: all 0.2s;
+        }
+        .btn-login:hover {
+            background: white;
+            color: #667eea;
+        }
+        .btn-register {
+            background: white;
+            color: #667eea;
+            padding: 8px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        .btn-register:hover {
+            transform: scale(1.05);
+        }
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        @media (max-width: 768px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+            .hero-section h2 {
+                font-size: 1.5rem;
+            }
+            .houses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏠 House Rental Broker</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('landlord_login') }}" class="btn-login">Landlord Login</a>
+                <a href="{{ url_for('register_landlord') }}" class="btn-register">Register as Landlord</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main">
+        <div class="hero-section">
+            <h2>Find Your Perfect Rental Home</h2>
+            <p>Browse through our collection of verified houses across Kampala, Wakiso, and Mukono</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Filters Section -->
+        <div class="filters-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>🏙️ District</label>
+                    <select id="districtFilter">
+                        <option value="all">All Districts</option>
+                        <option value="kampala">Kampala</option>
+                        <option value="wakiso">Wakiso</option>
+                        <option value="mukono">Mukono</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>🏘️ Town</label>
+                    <select id="townFilter">
+                        <option value="all">All Towns</option>
+                        {% set towns = [] %}
+                        {% for house in houses %}
+                            {% if house.get('town') and house.get('town') not in towns %}
+                                {% set _ = towns.append(house.get('town')) %}
+                                <option value="{{ house.get('town').lower() }}">{{ house.get('town') }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>💰 Max Price (UGX)</label>
+                    <select id="priceFilter">
+                        <option value="all">All Prices</option>
+                        <option value="500000">Below 500,000</option>
+                        <option value="1000000">Below 1,000,000</option>
+                        <option value="2000000">Below 2,000,000</option>
+                        <option value="3000000">Below 3,000,000</option>
+                        <option value="5000000">Below 5,000,000</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>🏠 Property Type</label>
+                <select id="propertyTypeFilter">
+                    <option value="all">All Property Types</option>
+                    <option value="airbnb/fully furnished">🏠 Airbnb/Fully Furnished</option>
+                    <option value="apartment">🏢 Apartment</option>
+                    <option value="shops">🏪 Shops</option>
+                    <option value="other houses">🏘️ Other Houses</option>
+                </select>
+            </div>
+            
+            <button id="resetFilters" class="btn-reset">Reset All Filters</button>
+            <div class="filter-stats" id="filterStats">
+                Showing all properties
+            </div>
+        </div>
+
+        <div class="houses-grid" id="housesGrid">
+            {% for house in houses %}
+            <div class="house-card" 
+                 data-price="{{ house.get('rent_price', 0) }}" 
+                 data-district="{{ house.get('district', '').lower() }}" 
+                 data-town="{{ house.get('town', '').lower() }}" 
+                 data-name="{{ house.get('house_name', '').lower() }}">
+                {% if house.get('images') %}
+                <img src="{{ house.images[0] }}" alt="{{ house.get('house_name', 'House') }}" class="house-thumb">
+                {% else %}
+                <div class="no-image">No image</div>
+                {% endif %}
+                <div class="house-info">
+                    <h3>{{ house.get('house_name', 'Unnamed Property') }}</h3>
+                    <p class="location">📍 {{ house.get('district', 'Unknown') }}, {{ house.get('town', 'Unknown') }}</p>
+                    <p class="price">💰 
+                        {% set price = house.get('rent_price', 0) %}
+                        {% if price %}
+                            {% if price is string %}
+                                {{ "{:,.0f}".format(price|int) }} UGX/month
+                            {% else %}
+                                {{ "{:,.0f}".format(price) }} UGX/month
+                            {% endif %}
+                        {% else %}
+                            Price not set
+                        {% endif %}
+                    </p>
+                    <p class="rooms">🛏️ {{ house.get('bedrooms', '?') }} beds | 🚿 {{ house.get('bathrooms', '?') }} baths</p>
+                    <p class="description">{{ (house.get('description', '')[:100]) }}{% if house.get('description', '')|length > 100 %}...{% endif %}</p>
+                    <div class="landlord">👤 {{ house.get('landlord_name', 'Unknown') }}</div>
+                    <span class="status {{ house.get('status', 'available') }}">{{ house.get('status', 'available') }}</span>
+                    <a href="{{ url_for('house_detail', house_id=house.id) }}" class="btn-view-details">View Details →</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-houses">
+                <p>No houses available yet.</p>
+                <p>🏠 Landlords: <a href="{{ url_for('register_landlord') }}">Register now</a> to list your properties!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Get filter elements
+        const districtFilter = document.getElementById('districtFilter');
+        const townFilter = document.getElementById('townFilter');
+        const priceFilter = document.getElementById('priceFilter');
+        const propertyTypeFilter = document.getElementById('propertyTypeFilter');
+        const resetBtn = document.getElementById('resetFilters');
+        const filterStats = document.getElementById('filterStats');
+        const houses = document.querySelectorAll('.house-card');
+
+        // Function to update town dropdown based on selected district
+        function updateTownDropdown() {
+            const selectedDistrict = districtFilter.value;
+            const currentTownValue = townFilter.value;
+            
+            // Clear current options except "All Towns"
+            townFilter.innerHTML = '<option value="all">All Towns</option>';
+            
+            // Get unique towns from houses based on selected district
+            const towns = new Set();
+            houses.forEach(house => {
+                const houseDistrict = house.dataset.district;
+                const houseTown = house.dataset.town;
+                
+                if (selectedDistrict === 'all' || houseDistrict === selectedDistrict) {
+                    if (houseTown && houseTown !== 'unknown') {
+                        towns.add(houseTown);
+                    }
+                }
+            });
+            
+            // Add towns to dropdown
+            const sortedTowns = Array.from(towns).sort();
+            sortedTowns.forEach(town => {
+                const option = document.createElement('option');
+                option.value = town;
+                option.textContent = town.charAt(0).toUpperCase() + town.slice(1);
+                townFilter.appendChild(option);
+            });
+            
+            // Restore previous town selection if still valid
+            if (currentTownValue !== 'all' && towns.has(currentTownValue)) {
+                townFilter.value = currentTownValue;
+            } else {
+                townFilter.value = 'all';
+            }
+        }
+
+        // Function to filter houses
+        function filterHouses() {
+            const selectedDistrict = districtFilter.value;
+            const selectedTown = townFilter.value;
+            const maxPrice = priceFilter.value;
+            const selectedPropertyType = propertyTypeFilter.value;
+            
+            let visibleCount = 0;
+            
+            houses.forEach(house => {
+                const price = parseInt(house.dataset.price) || 0;
+                const district = house.dataset.district || '';
+                const town = house.dataset.town || '';
+                const name = house.dataset.name || '';
+                
+                // Apply filters
+                let districtMatch = selectedDistrict === 'all' || district === selectedDistrict;
+                let townMatch = selectedTown === 'all' || town === selectedTown;
+                let priceMatch = true;
+                let propertyTypeMatch = selectedPropertyType === 'all' || name === selectedPropertyType;
+                
+                // Price filter
+                if (maxPrice !== 'all') {
+                    priceMatch = price <= parseInt(maxPrice);
+                }
+                
+                if (districtMatch && townMatch && priceMatch && propertyTypeMatch) {
+                    house.style.display = '';
+                    visibleCount++;
+                } else {
+                    house.style.display = 'none';
+                }
+            });
+            
+            // Update stats
+            const totalHouses = houses.length;
+            if (visibleCount === totalHouses) {
+                filterStats.textContent = `Showing all ${totalHouses} properties`;
+            } else {
+                filterStats.textContent = `Showing ${visibleCount} of ${totalHouses} properties`;
+            }
+            
+            // Show message if no results
+            const noResultsMsg = document.getElementById('noResultsMsg');
+            if (visibleCount === 0 && totalHouses > 0) {
+                if (!noResultsMsg) {
+                    const msg = document.createElement('div');
+                    msg.id = 'noResultsMsg';
+                    msg.className = 'no-houses';
+                    msg.innerHTML = '<p>😕 No properties match your filters.</p><p>Try adjusting your search criteria!</p>';
+                    document.getElementById('housesGrid').appendChild(msg);
+                }
+            } else if (noResultsMsg) {
+                noResultsMsg.remove();
+            }
+        }
+
+        // Event listeners
+        districtFilter.addEventListener('change', () => {
+            updateTownDropdown();
+            filterHouses();
+        });
+        
+        townFilter.addEventListener('change', filterHouses);
+        priceFilter.addEventListener('change', filterHouses);
+        propertyTypeFilter.addEventListener('change', filterHouses);
+        
+        // Reset all filters
+        resetBtn.addEventListener('click', () => {
+            districtFilter.value = 'all';
+            updateTownDropdown();
+            townFilter.value = 'all';
+            priceFilter.value = 'all';
+            propertyTypeFilter.value = 'all';
+            filterHouses();
+        });
+        
+        // Initialize town dropdown on page load
+        updateTownDropdown();
+        
+        // Initial filter to set correct counts
+        filterHouses();
+    </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!-- In detail.html, images come from house.image_urls -->
+<div class="gallery-section">
+    <div class="main-image">
+        {% if house.image_urls %}
+        <img id="mainImg" src="{{ house.image_urls[0] }}" alt="{{ house.house_name }}">
+        {% else %}
+        <div class="no-image-large">No images available</div>
+        {% endif %}
+    </div>
+    {% if house.image_urls|length > 1 %}
+    <div class="thumbnails">
+        {% for img_url in house.image_urls %}
+        <img src="{{ img_url }}" class="thumbnail" onclick="document.getElementById('mainImg').src='{{ img_url }}'">
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Video section -->
+{% if house.video_url %}
+<div class="video-section">
+    <h3>🎥 Video Tour</h3>
+    <video controls width="100%" poster="{{ house.image_urls[0] if house.image_urls else '' }}">
+        <source src="{{ house.video_url }}" type="video/mp4">
+    </video>
+</div>
+{% endif %}

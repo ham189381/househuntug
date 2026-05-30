@@ -1,0 +1,669 @@
+<!-- templates/add_house.html (Complete with House Type Dropdown) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Add House - Rental Broker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        .media-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .image-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            background: #f9f9f9;
+        }
+        .image-card label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        .custom-file-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 5px;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .custom-file-btn:hover {
+            background: #5a67d8;
+        }
+        .preview-img {
+            max-width: 100%;
+            max-height: 150px;
+            margin-top: 10px;
+            border-radius: 6px;
+        }
+        .video-upload-container {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .video-preview {
+            margin-top: 15px;
+        }
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+            font-size: 0.8rem;
+        }
+        .image-preview-container {
+            margin-top: 10px;
+        }
+        .btn-location {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .coords-display {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            max-width: 90%;
+            width: 500px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 12px;
+            position: relative;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .modal video {
+            width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            background: #000;
+            object-fit: cover;
+        }
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .modal-buttons button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        .btn-capture {
+            background: #28a745;
+            color: white;
+        }
+        .btn-close {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-record {
+            background: #ff4444;
+            color: white;
+        }
+        .recording-indicator {
+            color: #ff4444;
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: center;
+            padding: 10px;
+            background: #ffeeee;
+            border-radius: 6px;
+        }
+        
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+                margin: 10px auto;
+                padding: 15px;
+            }
+            .modal video {
+                max-height: 300px;
+            }
+            .modal-buttons button {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏠 Add New House</h1>
+            <a href="{{ url_for('dashboard') }}" class="btn-back">← Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container form-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data" id="houseForm">
+            <div class="form-section">
+                <h3>Basic Information</h3>
+                <div class="form-group">
+                    <label>House Name/Title *</label>
+                    <select name="house_name" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="">Select House Type</option>
+                        <option value="Airbnb/fully furnished">🏠 Airbnb/Fully Furnished</option>
+                        <option value="Apartment">🏢 Apartment</option>
+                        <option value="shops">🏪 Shops</option>
+                        <option value="other houses">🏘️ Other Houses</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>District *</label>
+                        <select name="district" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            <option value="">Select District</option>
+                            <option value="kampala">Kampala</option>
+                            <option value="wakiso">Wakiso</option>
+                            <option value="mukono">Mukono</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Town/City *</label>
+                        <input type="text" name="town" required placeholder="e.g., Kampala Central, Ntinda, Kira">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rent Price (UGX) *</label>
+                        <input type="number" name="rent_price" required placeholder="e.g., 800000">
+                    </div>
+                    <div class="form-group">
+                        <label>Bedrooms *</label>
+                        <input type="number" name="bedrooms" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Bathrooms *</label>
+                        <input type="number" name="bathrooms" required min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" rows="4" required placeholder="Describe the house features, amenities, nearby facilities, etc."></textarea>
+                </div>
+            </div>
+
+            <!-- Images Section -->
+            <div class="media-section">
+                <h3>📸 Photos (Minimum 4)</h3>
+                <div class="image-grid" id="imageGrid">
+                    {% for i in range(1, 5) %}
+                    <div class="image-card">
+                        <label>Image {{ i }} *</label>
+                        <button type="button" class="custom-file-btn" onclick="showImageOptions({{ i }})">📁 Choose File or Take Photo</button>
+                        <input type="file" id="imageInput{{ i }}" name="image{{ i }}" accept="image/*" style="display: none;" onchange="previewImage(this, {{ i }})">
+                        <div id="preview{{ i }}" class="image-preview-container"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Video Section -->
+            <div class="media-section">
+                <h3>🎥 Video Tour</h3>
+                <div class="video-upload-container">
+                    <button type="button" class="custom-file-btn" onclick="showVideoOptions()">📁 Choose Video or Record Video</button>
+                    <input type="file" id="videoInput" name="video" accept="video/mp4,video/webm,video/quicktime" style="display: none;" onchange="previewVideo(this)">
+                    <div id="videoPreview" class="video-preview"></div>
+                </div>
+            </div>
+
+            <!-- Location Section -->
+            <div class="form-section">
+                <h3>House Location</h3>
+                <div class="location-controls">
+                    <button type="button" id="captureLocationBtn" class="btn-location">📍 Capture Current Location</button>
+                    <p class="location-hint">Click the button to capture your current location, OR click on the map below to set exact location</p>
+                </div>
+                <div id="map" style="height: 400px; width: 100%; border-radius: 8px; margin-top: 10px;"></div>
+                <input type="hidden" name="latitude" id="latitude" required>
+                <input type="hidden" name="longitude" id="longitude" required>
+                <div id="selectedCoords" class="coords-display"></div>
+            </div>
+
+            <button type="submit" class="btn-submit">Add House</button>
+        </form>
+    </div>
+
+    <!-- Camera Modal for Photos -->
+    <div id="cameraModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px; text-align: center;">📸 Take a Photo</h3>
+            <video id="photoCamera" autoplay playsinline style="width: 100%; max-height: 400px; background: #000;"></video>
+            <canvas id="photoCanvas" style="display: none;"></canvas>
+            <div class="modal-buttons">
+                <button class="btn-capture" onclick="capturePhoto()">📷 Capture Photo</button>
+                <button class="btn-close" onclick="closeCameraModal()">❌ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Recording Modal -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px; text-align: center;">🎥 Record a Video</h3>
+            <video id="recordCamera" autoplay playsinline style="width: 100%; max-height: 400px; background: #000;"></video>
+            <div class="modal-buttons">
+                <button class="btn-record" id="startRecordVideoBtn" onclick="startVideoRecording()">🔴 Start Recording</button>
+                <button class="btn-close" id="stopRecordVideoBtn" onclick="stopVideoRecording()" disabled>⏹️ Stop Recording</button>
+                <button class="btn-close" onclick="closeVideoModal()">❌ Close</button>
+            </div>
+            <div id="recordingIndicator" class="recording-indicator" style="display: none;">🔴 Recording in progress... Click Stop when finished</div>
+        </div>
+    </div>
+
+    <script>
+        // Variables for camera and recording
+        let currentImageSlot = null;
+        let photoStream = null;
+        let videoStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        
+        // Show image options (File picker or Camera)
+        function showImageOptions(slot) {
+            currentImageSlot = slot;
+            const choice = confirm(`Choose option for Image ${slot}:\n\n✅ Click OK to take a photo with camera\n❌ Click Cancel to select from files`);
+            
+            if (choice) {
+                // Use camera
+                openCameraForImage();
+            } else {
+                // Use file picker
+                const fileInput = document.getElementById(`imageInput${slot}`);
+                if (fileInput) {
+                    fileInput.click();
+                }
+            }
+        }
+        
+        // Open camera for image capture
+        async function openCameraForImage() {
+            try {
+                const modal = document.getElementById('cameraModal');
+                if (modal) {
+                    modal.style.display = 'block';
+                }
+                
+                photoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' }
+                });
+                const video = document.getElementById('photoCamera');
+                if (video) {
+                    video.srcObject = photoStream;
+                }
+            } catch (err) {
+                alert('Error accessing camera: ' + err.message + '\nPlease select a file instead.');
+                const fileInput = document.getElementById(`imageInput${currentImageSlot}`);
+                if (fileInput) {
+                    fileInput.click();
+                }
+                closeCameraModal();
+            }
+        }
+        
+        // Capture photo from camera
+        function capturePhoto() {
+            const video = document.getElementById('photoCamera');
+            const canvas = document.getElementById('photoCanvas');
+            if (!video || !canvas) return;
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            canvas.toBlob(function(blob) {
+                const file = new File([blob], `camera_photo_${currentImageSlot}.jpg`, { type: 'image/jpeg' });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                const fileInput = document.getElementById(`imageInput${currentImageSlot}`);
+                if (fileInput) {
+                    fileInput.files = dataTransfer.files;
+                    // Trigger preview
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+                
+                closeCameraModal();
+                alert(`✅ Image ${currentImageSlot} captured successfully!`);
+            }, 'image/jpeg', 0.8);
+        }
+        
+        // Close camera modal
+        function closeCameraModal() {
+            if (photoStream) {
+                photoStream.getTracks().forEach(track => track.stop());
+                photoStream = null;
+            }
+            const modal = document.getElementById('cameraModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Preview image from file or camera
+        function previewImage(input, slot) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewDiv = document.getElementById(`preview${slot}`);
+                    if (previewDiv) {
+                        previewDiv.innerHTML = `
+                            <img src="${e.target.result}" class="preview-img" alt="Preview">
+                            <br>
+                            <button type="button" class="remove-btn" onclick="removeImage(${slot})">🗑️ Remove</button>
+                        `;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Remove image
+        function removeImage(slot) {
+            const fileInput = document.getElementById(`imageInput${slot}`);
+            if (fileInput) {
+                fileInput.value = '';
+            }
+            const previewDiv = document.getElementById(`preview${slot}`);
+            if (previewDiv) {
+                previewDiv.innerHTML = '';
+            }
+        }
+        
+        // Show video options
+        function showVideoOptions() {
+            const choice = confirm(`Choose option for Video:\n\n✅ Click OK to record a video with camera\n❌ Click Cancel to select from files`);
+            
+            if (choice) {
+                openVideoRecorder();
+            } else {
+                const videoInput = document.getElementById('videoInput');
+                if (videoInput) {
+                    videoInput.click();
+                }
+            }
+        }
+        
+        // Open video recorder
+        async function openVideoRecorder() {
+            try {
+                const modal = document.getElementById('videoModal');
+                if (modal) {
+                    modal.style.display = 'block';
+                }
+                
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' }, 
+                    audio: true 
+                });
+                const video = document.getElementById('recordCamera');
+                if (video) {
+                    video.srcObject = videoStream;
+                }
+                
+                const startBtn = document.getElementById('startRecordVideoBtn');
+                if (startBtn) startBtn.disabled = false;
+                
+                const stopBtn = document.getElementById('stopRecordVideoBtn');
+                if (stopBtn) stopBtn.disabled = true;
+                
+                recordedChunks = [];
+                const indicator = document.getElementById('recordingIndicator');
+                if (indicator) indicator.style.display = 'none';
+            } catch (err) {
+                alert('Error accessing camera: ' + err.message + '\nPlease select a video file instead.');
+                const videoInput = document.getElementById('videoInput');
+                if (videoInput) {
+                    videoInput.click();
+                }
+                closeVideoModal();
+            }
+        }
+        
+        // Start video recording
+        function startVideoRecording() {
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(videoStream);
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+            
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/mp4' });
+                const file = new File([blob], 'recorded_video.mp4', { type: 'video/mp4' });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                const videoInput = document.getElementById('videoInput');
+                if (videoInput) {
+                    videoInput.files = dataTransfer.files;
+                    // Trigger preview
+                    const event = new Event('change');
+                    videoInput.dispatchEvent(event);
+                }
+                
+                const indicator = document.getElementById('recordingIndicator');
+                if (indicator) indicator.style.display = 'none';
+                
+                alert('✅ Video recorded successfully!');
+                closeVideoModal();
+            };
+            
+            mediaRecorder.start();
+            const startBtn = document.getElementById('startRecordVideoBtn');
+            if (startBtn) startBtn.disabled = true;
+            
+            const stopBtn = document.getElementById('stopRecordVideoBtn');
+            if (stopBtn) stopBtn.disabled = false;
+            
+            const indicator = document.getElementById('recordingIndicator');
+            if (indicator) indicator.style.display = 'block';
+        }
+        
+        // Stop video recording
+        function stopVideoRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                const startBtn = document.getElementById('startRecordVideoBtn');
+                if (startBtn) startBtn.disabled = false;
+                
+                const stopBtn = document.getElementById('stopRecordVideoBtn');
+                if (stopBtn) stopBtn.disabled = true;
+            }
+        }
+        
+        // Close video modal
+        function closeVideoModal() {
+            if (videoStream) {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            const modal = document.getElementById('videoModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            const previewDiv = document.getElementById('recordedVideoPreview');
+            if (previewDiv) {
+                previewDiv.innerHTML = '';
+            }
+            const indicator = document.getElementById('recordingIndicator');
+            if (indicator) {
+                indicator.style.display = 'none';
+            }
+        }
+        
+        // Preview video
+        function previewVideo(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewDiv = document.getElementById('videoPreview');
+                    if (previewDiv) {
+                        previewDiv.innerHTML = `
+                            <video controls style="max-width: 100%; border-radius: 8px;">
+                                <source src="${e.target.result}" type="video/mp4">
+                            </video>
+                            <br>
+                            <button type="button" class="remove-btn" onclick="removeVideo()">🗑️ Remove Video</button>
+                        `;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Remove video
+        function removeVideo() {
+            const videoInput = document.getElementById('videoInput');
+            if (videoInput) {
+                videoInput.value = '';
+            }
+            const previewDiv = document.getElementById('videoPreview');
+            if (previewDiv) {
+                previewDiv.innerHTML = '';
+            }
+        }
+        
+        // Map and Location Code
+        let map, marker;
+        
+        function initMap() {
+            const mapDiv = document.getElementById('map');
+            if (!mapDiv) return;
+            
+            map = L.map('map').setView([0, 0], 2);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            map.on('click', function(e) {
+                updateLocation(e.latlng.lat, e.latlng.lng);
+            });
+        }
+        
+        function updateLocation(lat, lng) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+            map.setView([lat, lng], 15);
+            const latInput = document.getElementById('latitude');
+            const lngInput = document.getElementById('longitude');
+            const coordsDiv = document.getElementById('selectedCoords');
+            
+            if (latInput) latInput.value = lat;
+            if (lngInput) lngInput.value = lng;
+            if (coordsDiv) {
+                coordsDiv.innerHTML = `📍 Selected Location: Latitude ${lat.toFixed(6)}, Longitude ${lng.toFixed(6)}`;
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            
+            const captureBtn = document.getElementById('captureLocationBtn');
+            if (captureBtn) {
+                captureBtn.addEventListener('click', function() {
+                    if (navigator.geolocation) {
+                        this.textContent = '📍 Getting location...';
+                        this.disabled = true;
+                        
+                        navigator.geolocation.getCurrentPosition(
+                            function(position) {
+                                updateLocation(position.coords.latitude, position.coords.longitude);
+                                captureBtn.textContent = '📍 Location Captured!';
+                                captureBtn.disabled = false;
+                                setTimeout(() => {
+                                    captureBtn.textContent = '📍 Capture Current Location';
+                                }, 2000);
+                            },
+                            function(error) {
+                                alert('Error getting location: ' + error.message);
+                                captureBtn.textContent = '📍 Capture Current Location';
+                                captureBtn.disabled = false;
+                            }
+                        );
+                    } else {
+                        alert('Geolocation is not supported by your browser');
+                    }
+                });
+            }
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    updateLocation(position.coords.latitude, position.coords.longitude);
+                }, function() {
+                    if (map) map.setView([0, 0], 2);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

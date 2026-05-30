@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "landlord_phone": "0703446623",
+    "landlord_name": "kirungi hamdan",
+    "house_name": "4bedroom apartment",
+    "district": "kampala",
+    "town": "kisaasi",
+    "description": "4 bedroom house ,in trading center",
+    "rent_price": "1000000",
+    "bedrooms": "4",
+    "bathrooms": "1",
+    "images": [
+      "/static/uploads/0703446623_1_forward.jpg",
+      "/static/uploads/0703446623_2_ten4.jpg",
+      "/static/uploads/0703446623_3_default.jpg",
+      "/static/uploads/0703446623_4_benz2.jpeg"
+    ],
+    "video": "/static/uploads/0703446623_video_13-07-17.mp4",
+    "latitude": "0.3697019960328582",
+    "longitude": "32.60518777117327",
+    "status": "available"
+  },
+  {
+    "id": 2,
+    "landlord_phone": "0703446623",
+    "landlord_name": "kirungi hamdan",
+    "house_name": "shops",
+    "district": "wakiso",
+    "town": "kira",
+    "description": "c km lsm mdc dmlc ldkm",
+    "rent_price": "288992093",
+    "bedrooms": "3",
+    "bathrooms": "2",
+    "images": [
+      "/static/uploads/0703446623_1_juicem.jpg",
+      "/static/uploads/0703446623_2_salads.jpg",
+      "/static/uploads/0703446623_3_Crazy_Chicken.png",
+      "/static/uploads/0703446623_4_piza.jpg"
+    ],
+    "video": "/static/uploads/0703446623_video_codding_with_Hamdan.mp4",
+    "latitude": "0.36979200484346625",
+    "longitude": "32.60509502425192",
+    "status": "maintenance"
+  },
+  {
+    "id": 3,
+    "landlord_phone": "0703446623",
+    "landlord_name": "kirungi hamdan",
+    "house_name": "air b nb",
+    "district": "kampala",
+    "town": "kisaasi",
+    "description": "fully furnished ",
+    "rent_price": "2938383939",
+    "bedrooms": "2",
+    "bathrooms": "3",
+    "images": [
+      "/static/uploads/0703446623_1_camera_photo_1.jpg",
+      "/static/uploads/0703446623_2_camera_photo_2.jpg",
+      "/static/uploads/0703446623_3_Crazy_Chicken.png",
+      "/static/uploads/0703446623_4_saladrolex.jpeg"
+    ],
+    "video": "/static/uploads/0703446623_video_recorded_video.mp4",
+    "latitude": "0.36977623535460796",
+    "longitude": "32.60497306245744",
+    "status": "available"
+  },
+  {
+    "id": 4,
+    "landlord_phone": "0705921872",
+    "landlord_name": "namuyomba rashidah",
+    "house_name": "4bedroom apartment",
+    "district": "wakiso",
+    "town": "kira",
+    "description": "odjcnejcdnjwdncjwdcwdj",
+    "rent_price": "29338",
+    "bedrooms": "2",
+    "bathrooms": "2",
+    "images": [
+      "/static/uploads/0705921872_1_lusaniyam.jpg",
+      "/static/uploads/0705921872_2_i_want_to_create_a_cartoon_image_of_tipper_truck_ferrying_sand_in_uganda.jpg",
+      "/static/uploads/0705921872_3_CD950B65-B06A-4440-BE33-64B9E697F10B_2.JPG",
+      "/static/uploads/0705921872_4_soferyicon.png"
+    ],
+    "video": "/static/uploads/0705921872_video_codding_with_Hamdan.mp4",
+    "latitude": "0.36987293576453334",
+    "longitude": "32.60556017261415",
+    "status": "maintenance"
+  }
+]

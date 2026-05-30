@@ -1,0 +1,104 @@
+<!-- templates/register_landlord.html (With Password) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Landlord - Rental Broker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        .password-strength {
+            height: 4px;
+            background: #ddd;
+            margin-top: 5px;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .strength-weak { width: 33%; background: #dc3545; }
+        .strength-medium { width: 66%; background: #ffc107; }
+        .strength-strong { width: 100%; background: #28a745; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏠 Register as Landlord</h1>
+            <a href="{{ url_for('index') }}" class="btn-back">← Back to Homes</a>
+        </div>
+    </nav>
+
+    <div class="container form-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="registration-form" id="registerForm">
+            <div class="form-section">
+                <h3>Landlord Registration</h3>
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>District *</label>
+                    <input type="text" name="district" required>
+                </div>
+                <div class="form-group">
+                    <label>Town/City *</label>
+                    <input type="text" name="town" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number * (used for login)</label>
+                    <input type="tel" name="phone" placeholder="07XXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" name="password" id="password" required onkeyup="checkPasswordStrength()">
+                    <div class="password-strength" id="strengthBar"></div>
+                    <div class="password-requirements" id="passwordHelp">
+                        Password must be at least 6 characters
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
+                <button type="submit" class="btn-submit">Register & Continue</button>
+            </div>
+        </form>
+        
+        <div class="login-prompt">
+            <p>Already have an account? <a href="{{ url_for('landlord_login') }}">Login here</a></p>
+        </div>
+    </div>
+
+    <script>
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthBar = document.getElementById('strengthBar');
+            
+            if (password.length === 0) {
+                strengthBar.className = 'password-strength';
+                return;
+            }
+            
+            if (password.length < 6) {
+                strengthBar.className = 'password-strength strength-weak';
+            } else if (password.length < 10) {
+                strengthBar.className = 'password-strength strength-medium';
+            } else {
+                strengthBar.className = 'password-strength strength-strong';
+            }
+        }
+    </script>
+</body>
+</html>
