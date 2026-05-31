@@ -1,4 +1,4 @@
-# app.py (Production Ready for Render Deployment)
+# app.py (Production Ready for Render Deployment & Local Development)
 import os
 import base64
 import re
@@ -15,6 +15,7 @@ import cloudinary
 import cloudinary.uploader
 import cloudinary.api
 from dotenv import load_dotenv
+import sys
 
 # Load environment variables
 load_dotenv()
@@ -36,37 +37,105 @@ app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24 hours
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB max
 
 # ==================== Database Configuration ====================
-# Get database URL from environment (Render provides this)
-DATABASE_URL = os.environ.get('DATABASE_URL')
+def get_database_url():
+    """Get database URL with proper error handling for local development"""
+    
+    # Check for Render's DATABASE_URL first (Production)
+    database_url = os.environ.get('DATABASE_URL')
+    
+    if database_url:
+        # Fix for Render's PostgreSQL URL format
+        if database_url.startswith('postgres://'):
+            database_url = database_url.replace('postgres://', 'postgresql://', 1)
+        print(f"✅ Using production database from Render", file=sys.stderr)
+        return database_url
+    
+    # Local development configurations
+    print(f"🔄 No DATABASE_URL found, using local configuration", file=sys.stderr)
+    
+    # Check if user wants to use SQLite (easier for local testing)
+    use_sqlite = os.environ.get('USE_SQLITE', 'False').lower() == 'true'
+    
+    if use_sqlite:
+        sqlite_path = os.environ.get('SQLITE_PATH', 'house_rental.db')
+        print(f"📁 Using SQLite database: {sqlite_path}", file=sys.stderr)
+        return f'sqlite:///{sqlite_path}'
+    
+    # PostgreSQL local configuration
+    postgres_user = os.environ.get('POSTGRES_USER', 'postgres')
+    postgres_password = os.environ.get('POSTGRES_PASSWORD', '')
+    postgres_host = os.environ.get('POSTGRES_HOST', 'localhost')
+    postgres_port = os.environ.get('POSTGRES_PORT', '5432')
+    postgres_db = os.environ.get('POSTGRES_DB', 'house_rental_db')
+    
+    # If no password is set, try without password first
+    if not postgres_password:
+        print(f"⚠️  No POSTGRES_PASSWORD set in .env file", file=sys.stderr)
+        print(f"💡 To fix this, either:", file=sys.stderr)
+        print(f"   1. Set USE_SQLITE=true in .env to use SQLite", file=sys.stderr)
+        print(f"   2. Or add POSTGRES_PASSWORD=your_password to .env", file=sys.stderr)
+        print(f"   3. Or install PostgreSQL and set up a database", file=sys.stderr)
+        
+        # Fall back to SQLite if PostgreSQL fails
+        print(f"📁 Falling back to SQLite for local development", file=sys.stderr)
+        return 'sqlite:///house_rental.db'
+    
+    return f'postgresql://{postgres_user}:{postgres_password}@{postgres_host}:{postgres_port}/{postgres_db}'
 
-if DATABASE_URL:
-    # Fix for Render's PostgreSQL URL format
-    if DATABASE_URL.startswith('postgres://'):
-        DATABASE_URL = DATABASE_URL.replace('postgres://', 'postgresql://', 1)
-    app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
-else:
-    # Local development fallback
-    POSTGRES_USER = os.environ.get('POSTGRES_USER', 'postgres')
-    POSTGRES_PASSWORD = os.environ.get('POSTGRES_PASSWORD', 'password')
-    POSTGRES_HOST = os.environ.get('POSTGRES_HOST', 'localhost')
-    POSTGRES_PORT = os.environ.get('POSTGRES_PORT', '5432')
-    POSTGRES_DB = os.environ.get('POSTGRES_DB', 'house_rental_db')
-    app.config['SQLALCHEMY_DATABASE_URI'] = f'postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}'
-
+# Set the database URI
+app.config['SQLALCHEMY_DATABASE_URI'] = get_database_url()
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-    'pool_size': 10,
-    'pool_recycle': 300,
-    'pool_pre_ping': True,
-}
+
+# Configure engine options based on database type
+if app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite'):
+    # SQLite specific configuration
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'pool_size': 10,
+        'pool_recycle': 300,
+        'pool_pre_ping': True,
+        'connect_args': {'check_same_thread': False}  # Required for SQLite with multiple threads
+    }
+else:
+    # PostgreSQL configuration
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'pool_size': 10,
+        'pool_recycle': 300,
+        'pool_pre_ping': True,
+    }
 
 # ==================== Cloudinary Configuration ====================
-cloudinary.config(
-    cloud_name=os.environ.get('CLOUDINARY_CLOUD_NAME'),
-    api_key=os.environ.get('CLOUDINARY_API_KEY'),
-    api_secret=os.environ.get('CLOUDINARY_API_SECRET'),
-    secure=True
-)
+def configure_cloudinary():
+    """Configure Cloudinary with proper error handling"""
+    cloud_name = os.environ.get('CLOUDINARY_CLOUD_NAME')
+    api_key = os.environ.get('CLOUDINARY_API_KEY')
+    api_secret = os.environ.get('CLOUDINARY_API_SECRET')
+    
+    if all([cloud_name, api_key, api_secret]):
+        try:
+            cloudinary.config(
+                cloud_name=cloud_name,
+                api_key=api_key,
+                api_secret=api_secret,
+                secure=True
+            )
+            # Test the configuration
+            cloudinary.api.ping()
+            print("✅ Cloudinary configured successfully", file=sys.stderr)
+            return True
+        except Exception as e:
+            print(f"⚠️  Cloudinary configuration error: {e}", file=sys.stderr)
+            print(f"💡 Cloudinary will be disabled. Image uploads will not work.", file=sys.stderr)
+            return False
+    else:
+        print(f"⚠️  Cloudinary credentials not found in environment variables", file=sys.stderr)
+        print(f"💡 To enable image uploads, add to .env:", file=sys.stderr)
+        print(f"   CLOUDINARY_CLOUD_NAME=your_cloud_name", file=sys.stderr)
+        print(f"   CLOUDINARY_API_KEY=your_api_key", file=sys.stderr)
+        print(f"   CLOUDINARY_API_SECRET=your_api_secret", file=sys.stderr)
+        return False
+
+# Initialize Cloudinary
+CLOUDINARY_CONFIGURED = configure_cloudinary()
 
 # ==================== Database Models ====================
 class Base(DeclarativeBase):
@@ -156,34 +225,73 @@ def login_required(f):
 
 def upload_to_cloudinary(file, folder='house_images'):
     """Upload a file to Cloudinary and return the URL"""
+    if not CLOUDINARY_CONFIGURED:
+        flash('Cloudinary is not configured. Please contact administrator.', 'error')
+        return None
+    
     try:
+        # Validate file size (max 10MB for images, 50MB for videos)
+        file.seek(0, os.SEEK_END)
+        file_size = file.tell()
+        file.seek(0)
+        
+        if folder == 'house_videos' and file_size > 50 * 1024 * 1024:
+            flash('Video file too large. Maximum size is 50MB.', 'error')
+            return None
+        elif folder == 'house_images' and file_size > 10 * 1024 * 1024:
+            flash('Image file too large. Maximum size is 10MB.', 'error')
+            return None
+        
         upload_result = cloudinary.uploader.upload(
             file,
             folder=folder,
-            resource_type='auto'
+            resource_type='auto',
+            allowed_formats=['jpg', 'jpeg', 'png', 'gif', 'mp4', 'mov', 'avi']
         )
         return upload_result['secure_url']
     except Exception as e:
-        print(f"Cloudinary upload error: {e}")
+        print(f"Cloudinary upload error: {e}", file=sys.stderr)
+        flash(f'Upload failed: {str(e)}', 'error')
         return None
 
 def delete_from_cloudinary(url):
     """Delete a file from Cloudinary by URL"""
-    try:
-        if url:
-            public_id = url.split('/')[-1].split('.')[0]
-            cloudinary.uploader.destroy(public_id)
-            return True
-    except Exception as e:
-        print(f"Cloudinary delete error: {e}")
+    if not CLOUDINARY_CONFIGURED or not url:
         return False
+    
+    try:
+        # Extract public_id from URL
+        # URL format: https://res.cloudinary.com/cloud_name/folder/filename.jpg
+        parts = url.split('/')
+        filename = parts[-1].split('.')[0]
+        folder = parts[-2] if len(parts) > 2 else ''
+        
+        public_id = f"{folder}/{filename}" if folder else filename
+        
+        result = cloudinary.uploader.destroy(public_id, resource_type='auto')
+        return result.get('result') == 'ok'
+    except Exception as e:
+        print(f"Cloudinary delete error: {e}", file=sys.stderr)
+        return False
+
+def get_cloudinary_status():
+    """Get Cloudinary configuration status"""
+    return {
+        'configured': CLOUDINARY_CONFIGURED,
+        'cloud_name': os.environ.get('CLOUDINARY_CLOUD_NAME') if CLOUDINARY_CONFIGURED else None
+    }
 
 # ==================== Routes ====================
 
 @app.route('/')
 def index():
     houses = House.query.order_by(House.created_at.desc()).all()
-    return render_template('index.html', houses=houses)
+    return render_template('index.html', houses=houses, cloudinary_status=get_cloudinary_status())
+
+@app.route('/cloudinary-status')
+def cloudinary_status():
+    """Endpoint to check Cloudinary status"""
+    return jsonify(get_cloudinary_status())
 
 @app.route('/landlord/register', methods=['GET', 'POST'])
 def register_landlord():
@@ -253,7 +361,7 @@ def dashboard():
         return redirect(url_for('landlord_login'))
     
     houses = House.query.filter_by(landlord_phone=session['landlord_phone']).order_by(House.created_at.desc()).all()
-    return render_template('dashboard.html', landlord=landlord, houses=houses)
+    return render_template('dashboard.html', landlord=landlord, houses=houses, cloudinary_status=get_cloudinary_status())
 
 @app.route('/logout')
 def logout():
@@ -289,8 +397,12 @@ def profile():
 @app.route('/house/add', methods=['GET', 'POST'])
 @login_required
 def add_house():
+    if not CLOUDINARY_CONFIGURED:
+        flash('⚠️ Cloudinary is not configured. Image upload will not work. Please contact administrator.', 'warning')
+    
     if request.method == 'POST':
         image_urls = []
+        upload_errors = []
         
         # Handle file uploads
         for i in range(1, 5):
@@ -299,20 +411,30 @@ def add_house():
                 url = upload_to_cloudinary(file, 'house_images')
                 if url:
                     image_urls.append(url)
+                else:
+                    upload_errors.append(f'Image {i} upload failed')
         
         # Handle captured images from camera
         for i in range(1, 10):
             captured_img = request.form.get(f'captured_image_{i}')
             if captured_img:
-                img_data = re.sub('^data:image/.+;base64,', '', captured_img)
-                img_bytes = base64.b64decode(img_data)
-                file_obj = BytesIO(img_bytes)
-                url = upload_to_cloudinary(file_obj, 'house_images')
-                if url:
-                    image_urls.append(url)
+                try:
+                    img_data = re.sub('^data:image/.+;base64,', '', captured_img)
+                    img_bytes = base64.b64decode(img_data)
+                    file_obj = BytesIO(img_bytes)
+                    url = upload_to_cloudinary(file_obj, 'house_images')
+                    if url:
+                        image_urls.append(url)
+                    else:
+                        upload_errors.append(f'Captured image {i} upload failed')
+                except Exception as e:
+                    print(f"Error processing captured image: {e}", file=sys.stderr)
+                    upload_errors.append(f'Captured image {i} processing failed')
         
         if len(image_urls) < 4:
-            flash('Please provide at least 4 images', 'error')
+            flash(f'Please provide at least 4 images. Uploaded: {len(image_urls)} images', 'error')
+            if upload_errors:
+                flash(f'Errors: {", ".join(upload_errors[:3])}', 'error')
             return redirect(url_for('add_house'))
         
         # Handle video upload
@@ -320,29 +442,36 @@ def add_house():
         video_file = request.files.get('video')
         if video_file and video_file.filename:
             video_url = upload_to_cloudinary(video_file, 'house_videos')
+            if not video_url:
+                flash('Video upload failed, but house was added without video.', 'warning')
         
-        house = House(
-            landlord_phone=session['landlord_phone'],
-            house_name=request.form.get('house_name'),
-            district=request.form.get('district'),
-            town=request.form.get('town'),
-            description=request.form.get('description'),
-            rent_price=float(request.form.get('rent_price')),
-            bedrooms=int(request.form.get('bedrooms')),
-            bathrooms=int(request.form.get('bathrooms')),
-            latitude=float(request.form.get('latitude')) if request.form.get('latitude') else None,
-            longitude=float(request.form.get('longitude')) if request.form.get('longitude') else None,
-            image_urls=image_urls,
-            video_url=video_url
-        )
-        
-        db.session.add(house)
-        db.session.commit()
-        
-        flash('House added successfully!', 'success')
-        return redirect(url_for('dashboard'))
+        try:
+            house = House(
+                landlord_phone=session['landlord_phone'],
+                house_name=request.form.get('house_name'),
+                district=request.form.get('district'),
+                town=request.form.get('town'),
+                description=request.form.get('description'),
+                rent_price=float(request.form.get('rent_price')),
+                bedrooms=int(request.form.get('bedrooms')),
+                bathrooms=int(request.form.get('bathrooms')),
+                latitude=float(request.form.get('latitude')) if request.form.get('latitude') else None,
+                longitude=float(request.form.get('longitude')) if request.form.get('longitude') else None,
+                image_urls=image_urls,
+                video_url=video_url
+            )
+            
+            db.session.add(house)
+            db.session.commit()
+            
+            flash(f'House added successfully with {len(image_urls)} images!', 'success')
+            return redirect(url_for('dashboard'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error saving house: {str(e)}', 'error')
+            return redirect(url_for('add_house'))
     
-    return render_template('add_house.html')
+    return render_template('add_house.html', cloudinary_status=get_cloudinary_status())
 
 @app.route('/house/<int:house_id>')
 def house_detail(house_id):
@@ -360,42 +489,51 @@ def edit_house(house_id):
         return redirect(url_for('dashboard'))
     
     if request.method == 'POST':
-        house.house_name = request.form.get('house_name')
-        house.district = request.form.get('district')
-        house.town = request.form.get('town')
-        house.description = request.form.get('description')
-        house.rent_price = float(request.form.get('rent_price'))
-        house.bedrooms = int(request.form.get('bedrooms'))
-        house.bathrooms = int(request.form.get('bathrooms'))
-        house.status = request.form.get('status')
-        house.latitude = float(request.form.get('latitude')) if request.form.get('latitude') else None
-        house.longitude = float(request.form.get('longitude')) if request.form.get('longitude') else None
-        
-        # Handle new images
-        new_images = []
-        for i in range(1, 5):
-            file = request.files.get(f'image{i}')
-            if file and file.filename:
-                url = upload_to_cloudinary(file, 'house_images')
-                if url:
-                    new_images.append(url)
-        
-        if new_images:
-            house.image_urls = new_images
-        
-        # Handle new video
-        video_file = request.files.get('video')
-        if video_file and video_file.filename:
-            video_url = upload_to_cloudinary(video_file, 'house_videos')
-            if video_url:
-                house.video_url = video_url
-        
-        db.session.commit()
-        
-        flash('House updated successfully!', 'success')
-        return redirect(url_for('dashboard'))
+        try:
+            house.house_name = request.form.get('house_name')
+            house.district = request.form.get('district')
+            house.town = request.form.get('town')
+            house.description = request.form.get('description')
+            house.rent_price = float(request.form.get('rent_price'))
+            house.bedrooms = int(request.form.get('bedrooms'))
+            house.bathrooms = int(request.form.get('bathrooms'))
+            house.status = request.form.get('status')
+            house.latitude = float(request.form.get('latitude')) if request.form.get('latitude') else None
+            house.longitude = float(request.form.get('longitude')) if request.form.get('longitude') else None
+            
+            # Handle new images (replace existing ones)
+            new_images = []
+            for i in range(1, 5):
+                file = request.files.get(f'image{i}')
+                if file and file.filename:
+                    url = upload_to_cloudinary(file, 'house_images')
+                    if url:
+                        new_images.append(url)
+            
+            if new_images:
+                # Delete old images from Cloudinary
+                for old_url in house.image_urls:
+                    delete_from_cloudinary(old_url)
+                house.image_urls = new_images
+            
+            # Handle new video
+            video_file = request.files.get('video')
+            if video_file and video_file.filename:
+                # Delete old video
+                if house.video_url:
+                    delete_from_cloudinary(house.video_url)
+                video_url = upload_to_cloudinary(video_file, 'house_videos')
+                if video_url:
+                    house.video_url = video_url
+            
+            db.session.commit()
+            flash('House updated successfully!', 'success')
+            return redirect(url_for('dashboard'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating house: {str(e)}', 'error')
     
-    return render_template('edit_house.html', house=house)
+    return render_template('edit_house.html', house=house, cloudinary_status=get_cloudinary_status())
 
 @app.route('/house/delete/<int:house_id>')
 @login_required
@@ -406,17 +544,22 @@ def delete_house(house_id):
         flash('Permission denied', 'error')
         return redirect(url_for('dashboard'))
     
-    # Delete images from Cloudinary
-    for image_url in house.image_urls:
-        delete_from_cloudinary(image_url)
+    try:
+        # Delete images from Cloudinary
+        for image_url in house.image_urls:
+            delete_from_cloudinary(image_url)
+        
+        if house.video_url:
+            delete_from_cloudinary(house.video_url)
+        
+        db.session.delete(house)
+        db.session.commit()
+        
+        flash('House deleted successfully', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting house: {str(e)}', 'error')
     
-    if house.video_url:
-        delete_from_cloudinary(house.video_url)
-    
-    db.session.delete(house)
-    db.session.commit()
-    
-    flash('House deleted successfully', 'success')
     return redirect(url_for('dashboard'))
 
 # ==================== Error Handlers ====================
@@ -430,6 +573,11 @@ def internal_error(error):
     db.session.rollback()
     return render_template('500.html'), 500
 
+@app.errorhandler(413)
+def too_large_error(error):
+    flash('File too large. Maximum file size is 50MB.', 'error')
+    return redirect(request.url), 413
+
 # ==================== Context Processors ====================
 
 @app.context_processor
@@ -442,12 +590,46 @@ def utility_processor():
         districts = db.session.query(House.district).distinct().all()
         return sorted([d[0] for d in districts if d[0]])
     
-    return dict(get_unique_towns=get_unique_towns, get_unique_districts=get_unique_districts)
+    def cloudinary_configured():
+        return CLOUDINARY_CONFIGURED
+    
+    return dict(
+        get_unique_towns=get_unique_towns, 
+        get_unique_districts=get_unique_districts,
+        cloudinary_configured=cloudinary_configured
+    )
 
-# ==================== Create Tables ====================
-with app.app_context():
-    db.create_all()
-    print("✅ Database tables created successfully!")
+# ==================== Database Initialization ====================
+def init_db():
+    """Initialize database with error handling"""
+    try:
+        with app.app_context():
+            db.create_all()
+            print("✅ Database tables created successfully!", file=sys.stderr)
+            
+            # Print database info
+            db_url = app.config['SQLALCHEMY_DATABASE_URI']
+            if 'postgresql' in db_url:
+                print(f"🐘 Connected to PostgreSQL database", file=sys.stderr)
+            elif 'sqlite' in db_url:
+                print(f"📁 Connected to SQLite database", file=sys.stderr)
+            else:
+                print(f"💾 Connected to database", file=sys.stderr)
+                
+    except Exception as e:
+        print(f"❌ Database initialization error: {e}", file=sys.stderr)
+        print(f"Please check your database configuration.", file=sys.stderr)
+        
+        if 'password authentication failed' in str(e):
+            print(f"\n💡 To fix authentication error:", file=sys.stderr)
+            print(f"   1. Create a .env file in your project root", file=sys.stderr)
+            print(f"   2. Add your PostgreSQL password: POSTGRES_PASSWORD=your_password", file=sys.stderr)
+            print(f"   3. Or use SQLite by adding: USE_SQLITE=true", file=sys.stderr)
+        
+        raise
+
+# Initialize database when app starts
+init_db()
 
 # ==================== Run App ====================
 if __name__ == '__main__':

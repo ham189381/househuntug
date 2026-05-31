@@ -1,27 +1,357 @@
-<!-- In detail.html, images come from house.image_urls -->
-<div class="gallery-section">
-    <div class="main-image">
-        {% if house.image_urls %}
-        <img id="mainImg" src="{{ house.image_urls[0] }}" alt="{{ house.house_name }}">
-        {% else %}
-        <div class="no-image-large">No images available</div>
-        {% endif %}
-    </div>
-    {% if house.image_urls|length > 1 %}
-    <div class="thumbnails">
-        {% for img_url in house.image_urls %}
-        <img src="{{ img_url }}" class="thumbnail" onclick="document.getElementById('mainImg').src='{{ img_url }}'">
-        {% endfor %}
-    </div>
-    {% endif %}
-</div>
+<!-- templates/detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ house.house_name if house.house_name else 'Property Details' }} - Rental Broker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .property-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .gallery-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .main-image {
+            width: 100%;
+            height: 500px;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .no-image-large {
+            width: 100%;
+            height: 100%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.2rem;
+        }
+        .thumbnails {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+        .thumbnail {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .thumbnail:hover {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .property-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .location {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        .price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+        }
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .detail-item {
+            text-align: center;
+        }
+        .detail-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .status.available {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.rented {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .description-section {
+            margin: 20px 0;
+        }
+        .description-section h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .description-section p {
+            line-height: 1.6;
+            color: #555;
+        }
+        .landlord-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .landlord-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .contact-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .contact-info p {
+            margin: 10px 0;
+        }
+        .video-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .video-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        video {
+            border-radius: 8px;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+        .back-button:hover {
+            background: #5a67d8;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-contact {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-contact:hover {
+            background: #218838;
+        }
+        @media (max-width: 768px) {
+            .main-image {
+                height: 300px;
+            }
+            .property-title {
+                font-size: 1.5rem;
+            }
+            .price {
+                font-size: 1.4rem;
+            }
+            .thumbnails {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            }
+            .thumbnail {
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏠 House Rental Broker</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="btn-back">← Back to Home</a>
+                {% if session.get('landlord_phone') and session.get('landlord_phone') == house.landlord_phone %}
+                <a href="{{ url_for('edit_house', house_id=house.id) }}" class="btn-register">Edit Property</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
 
-<!-- Video section -->
-{% if house.video_url %}
-<div class="video-section">
-    <h3>🎥 Video Tour</h3>
-    <video controls width="100%" poster="{{ house.image_urls[0] if house.image_urls else '' }}">
-        <source src="{{ house.video_url }}" type="video/mp4">
-    </video>
-</div>
-{% endif %}
+    <div class="container main property-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Gallery Section -->
+        <div class="gallery-section">
+            <div class="main-image">
+                {% if house.image_urls and house.image_urls|length > 0 %}
+                <img id="mainImg" src="{{ house.image_urls[0] }}" alt="{{ house.house_name if house.house_name else 'House' }}">
+                {% else %}
+                <div class="no-image-large">No images available</div>
+                {% endif %}
+            </div>
+            {% if house.image_urls and house.image_urls|length > 1 %}
+            <div class="thumbnails">
+                {% for img_url in house.image_urls %}
+                <img src="{{ img_url }}" class="thumbnail" onclick="document.getElementById('mainImg').src='{{ img_url }}'">
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Property Information -->
+        <div class="info-section">
+            <h1 class="property-title">{{ house.house_name or 'Unnamed Property' }}</h1>
+            <p class="location">📍 {{ house.district or 'Unknown' }}, {{ house.town or 'Unknown' }}</p>
+            
+            <div class="price">
+                {% if house.rent_price %}
+                    {% if house.rent_price is string %}
+                        💰 {{ "{:,.0f}".format(house.rent_price|int) }} UGX/month
+                    {% else %}
+                        💰 {{ "{:,.0f}".format(house.rent_price) }} UGX/month
+                    {% endif %}
+                {% else %}
+                    💰 Price not set
+                {% endif %}
+            </div>
+            
+            <div class="details-grid">
+                <div class="detail-item">
+                    <div class="detail-label">🛏️ Bedrooms</div>
+                    <div class="detail-value">{{ house.bedrooms or '?' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">🚿 Bathrooms</div>
+                    <div class="detail-value">{{ house.bathrooms or '?' }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">📊 Status</div>
+                    <div class="detail-value">
+                        <span class="status {{ house.status or 'available' }}">
+                            {{ house.status or 'available' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="description-section">
+                <h3>📝 Description</h3>
+                <p>{{ house.description or 'No description available.' }}</p>
+            </div>
+        </div>
+
+        <!-- Video Section -->
+        {% if house.video_url %}
+        <div class="video-section">
+            <h3>🎥 Video Tour</h3>
+            <video controls width="100%" poster="{{ house.image_urls[0] if house.image_urls and house.image_urls|length > 0 else '' }}">
+                <source src="{{ house.video_url }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        {% endif %}
+
+        <!-- Landlord Information -->
+        <div class="landlord-section">
+            <h3>👤 Landlord Information</h3>
+            <div class="contact-info">
+                <p><strong>Name:</strong> {{ house.landlord.name if house.landlord else 'Unknown' }}</p>
+                <p><strong>📞 Phone:</strong> {{ house.landlord.phone if house.landlord else 'Unknown' }}</p>
+                <p><strong>📍 Location:</strong> {{ house.landlord.district if house.landlord else 'Unknown' }}, {{ house.landlord.town if house.landlord else 'Unknown' }}</p>
+            </div>
+            {% if house.landlord and house.landlord.phone %}
+            <div class="action-buttons">
+                <a href="tel:{{ house.landlord.phone }}" class="btn-contact">📞 Call Landlord</a>
+                <a href="https://wa.me/{{ house.landlord.phone }}" class="btn-contact" style="background: #25D366;" target="_blank">💬 WhatsApp</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <a href="{{ url_for('index') }}" class="back-button">← Back to Search</a>
+    </div>
+
+    <script>
+        // Optional: Add keyboard navigation for thumbnails
+        document.addEventListener('keydown', function(e) {
+            const thumbnails = document.querySelectorAll('.thumbnail');
+            if (thumbnails.length === 0) return;
+            
+            let currentIndex = -1;
+            const mainImg = document.getElementById('mainImg');
+            if (!mainImg) return;
+            
+            for (let i = 0; i < thumbnails.length; i++) {
+                if (thumbnails[i].src === mainImg.src) {
+                    currentIndex = i;
+                    break;
+                }
+            }
+            
+            if (e.key === 'ArrowLeft' && currentIndex > 0) {
+                mainImg.src = thumbnails[currentIndex - 1].src;
+            } else if (e.key === 'ArrowRight' && currentIndex < thumbnails.length - 1) {
+                mainImg.src = thumbnails[currentIndex + 1].src;
+            }
+        });
+    </script>
+</body>
+</html>

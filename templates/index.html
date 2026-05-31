@@ -281,9 +281,9 @@
                         <option value="all">All Towns</option>
                         {% set towns = [] %}
                         {% for house in houses %}
-                            {% if house.get('town') and house.get('town') not in towns %}
-                                {% set _ = towns.append(house.get('town')) %}
-                                <option value="{{ house.get('town').lower() }}">{{ house.get('town') }}</option>
+                            {% if house.town and house.town not in towns %}
+                                {% set _ = towns.append(house.town) %}
+                                <option value="{{ house.town.lower() }}">{{ house.town }}</option>
                             {% endif %}
                         {% endfor %}
                     </select>
@@ -322,34 +322,33 @@
         <div class="houses-grid" id="housesGrid">
             {% for house in houses %}
             <div class="house-card" 
-                 data-price="{{ house.get('rent_price', 0) }}" 
-                 data-district="{{ house.get('district', '').lower() }}" 
-                 data-town="{{ house.get('town', '').lower() }}" 
-                 data-name="{{ house.get('house_name', '').lower() }}">
-                {% if house.get('images') %}
-                <img src="{{ house.images[0] }}" alt="{{ house.get('house_name', 'House') }}" class="house-thumb">
+                 data-price="{{ house.rent_price if house.rent_price else 0 }}" 
+                 data-district="{{ house.district.lower() if house.district else '' }}" 
+                 data-town="{{ house.town.lower() if house.town else '' }}" 
+                 data-name="{{ house.house_name.lower() if house.house_name else '' }}">
+                {% if house.image_urls and house.image_urls|length > 0 %}
+                <img src="{{ house.image_urls[0] }}" alt="{{ house.house_name }}" class="house-thumb">
                 {% else %}
                 <div class="no-image">No image</div>
                 {% endif %}
                 <div class="house-info">
-                    <h3>{{ house.get('house_name', 'Unnamed Property') }}</h3>
-                    <p class="location">📍 {{ house.get('district', 'Unknown') }}, {{ house.get('town', 'Unknown') }}</p>
+                    <h3>{{ house.house_name if house.house_name else 'Unnamed Property' }}</h3>
+                    <p class="location">📍 {{ house.district if house.district else 'Unknown' }}, {{ house.town if house.town else 'Unknown' }}</p>
                     <p class="price">💰 
-                        {% set price = house.get('rent_price', 0) %}
-                        {% if price %}
-                            {% if price is string %}
-                                {{ "{:,.0f}".format(price|int) }} UGX/month
+                        {% if house.rent_price %}
+                            {% if house.rent_price is string %}
+                                {{ "{:,.0f}".format(house.rent_price|int) }} UGX/month
                             {% else %}
-                                {{ "{:,.0f}".format(price) }} UGX/month
+                                {{ "{:,.0f}".format(house.rent_price) }} UGX/month
                             {% endif %}
                         {% else %}
                             Price not set
                         {% endif %}
                     </p>
-                    <p class="rooms">🛏️ {{ house.get('bedrooms', '?') }} beds | 🚿 {{ house.get('bathrooms', '?') }} baths</p>
-                    <p class="description">{{ (house.get('description', '')[:100]) }}{% if house.get('description', '')|length > 100 %}...{% endif %}</p>
-                    <div class="landlord">👤 {{ house.get('landlord_name', 'Unknown') }}</div>
-                    <span class="status {{ house.get('status', 'available') }}">{{ house.get('status', 'available') }}</span>
+                    <p class="rooms">🛏️ {{ house.bedrooms if house.bedrooms else '?' }} beds | 🚿 {{ house.bathrooms if house.bathrooms else '?' }} baths</p>
+                    <p class="description">{{ (house.description[:100] if house.description else '') }}{% if house.description and house.description|length > 100 %}...{% endif %}</p>
+                    <div class="landlord">👤 {{ house.landlord.name if house.landlord else 'Unknown' }}</div>
+                    <span class="status {{ house.status if house.status else 'available' }}">{{ house.status if house.status else 'available' }}</span>
                     <a href="{{ url_for('house_detail', house_id=house.id) }}" class="btn-view-details">View Details →</a>
                 </div>
             </div>
