@@ -1,30 +1,72 @@
-# render.yaml - Configuration for Render deployment
+# render.yaml - Complete configuration for CloudHouseBroker on Render
+
 services:
   - type: web
-    name: house-rental-broker
+    name: cloudhousebroker
     runtime: python
-    repo: https://github.com/YOUR_USERNAME/house-rental-broker
-    plan: free
+    repo: https://github.com/ham189381/housebroker2  
+    plan: free  # Use 'free' for free tier, or 'starter' for paid
+    region: oregon  # Choose: oregon, frankfurt, singapore, ohio, virginia
+    
+    # Build and Start Commands
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app
+    
+    # Environment Variables
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.11.0
+      # Flask Configuration
       - key: SECRET_KEY
-        generateValue: true
-      - key: DATABASE_URL
-        fromDatabase:
-          name: house-rental-db
-          property: connectionString
+        sync: false  # This means you'll set it manually in Render dashboard
+        # Or use: value: "your-generated-secret-key-here" (not recommended for production)
+      
+      - key: FLASK_DEBUG
+        value: "false"
+      
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      
+      - key: SESSION_COOKIE_HTTPONLY
+        value: "true"
+      
+      - key: SESSION_COOKIE_SAMESITE
+        value: "Lax"
+      
+      # Cloudinary Configuration (Required for image uploads)
       - key: CLOUDINARY_CLOUD_NAME
-        sync: false
+        sync: false  # Set manually in Render dashboard
+      
       - key: CLOUDINARY_API_KEY
-        sync: false
+        sync: false  # Set manually in Render dashboard
+      
       - key: CLOUDINARY_API_SECRET
-        sync: false
-
-databases:
-  - name: house-rental-db
-    plan: free
-    databaseName: house_rental_db
-    user: postgres
+        sync: false  # Set manually in Render dashboard
+      
+      # Database Configuration
+      # Note: DATABASE_URL is automatically added by Render when you add PostgreSQL
+      # You don't need to define it here
+      
+      # Optional: For local testing with SQLite on Render (not recommended)
+      # - key: USE_SQLITE
+      #   value: "false"
+    
+    # Database
+    # Uncomment this section if you want Render to automatically create a PostgreSQL database
+    # databases:
+    #   - name: cloudhousebroker_db
+    #     databaseName: cloudhousebroker_db
+    #     user: cloudhousebroker_user
+    
+    # Health Check Configuration (Optional but recommended)
+    healthCheckPath: /
+    
+    # Auto-Deploy Settings
+    autoDeploy: true  # Automatically deploy when you push to GitHub
+    
+    # Build Filter (Only deploy when these files change)
+    buildFilter:
+      paths:
+        - app.py
+        - requirements.txt
+        - templates/**/*
+        - static/**/*
+        - render.yaml

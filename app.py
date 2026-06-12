@@ -27,11 +27,31 @@ app = Flask(__name__)
 # Secret key - use environment variable in production
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', os.urandom(24).hex())
 
-# Session configuration for production
-app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
+# ==================== ENVIRONMENT DETECTION FOR SESSION CONFIGURATION ====================
+# Detect if we're running on Render (production) or locally
+# Render automatically sets the RENDER environment variable
+is_render_production = os.environ.get('RENDER', False)
+is_https_required = os.environ.get('SESSION_COOKIE_SECURE', str(is_render_production)).lower() == 'true'
+
+# Session configuration - automatically handle secure cookies based on environment
+app.config['SESSION_COOKIE_SECURE'] = is_https_required
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24 hours
+
+# Print environment info for debugging
+if app.config['SESSION_COOKIE_SECURE']:
+    if not is_render_production:
+        print(f"⚠️  WARNING: SESSION_COOKIE_SECURE=true but not running on Render!", file=sys.stderr)
+        print(f"   Sessions may not work on HTTP. Set SESSION_COOKIE_SECURE=false for local dev.", file=sys.stderr)
+    else:
+        print(f"✅ Running in production mode (HTTPS secure cookies enabled)", file=sys.stderr)
+else:
+    if is_render_production:
+        print(f"⚠️  WARNING: Running on Render but SESSION_COOKIE_SECURE=false!", file=sys.stderr)
+        print(f"   For better security, set SESSION_COOKIE_SECURE=true in Render environment variables.", file=sys.stderr)
+    else:
+        print(f"✅ Running in development mode (HTTP secure cookies disabled)", file=sys.stderr)
 
 # File upload configuration
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB max
