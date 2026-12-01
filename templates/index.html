@@ -7,6 +7,9 @@
     <title>Rental House Broker - Find Your Dream Home</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
+        .navbar{
+            background-image: url('static/uploads/house.jpeg');
+        }
         .filters-section {
             background: white;
             padding: 20px;
@@ -240,7 +243,7 @@
 <body>
     <nav class="navbar">
         <div class="container">
-            <h1>🏠 House Rental Broker</h1>
+            <h1>🏠 Househuntug</h1>
             <div class="nav-links">
                 <a href="{{ url_for('landlord_login') }}" class="btn-login">Landlord Login</a>
                 <a href="{{ url_for('register_landlord') }}" class="btn-register">Register as Landlord</a>
