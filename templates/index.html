@@ -322,8 +322,8 @@
             </div>
         </div>
 
-        <!-- this anchor tag anables the whole card to be clicked for details-->
-        <a href="{{ url_for('house_detail', house_id=house.id) }}" class="btn-view-details">
+        
+        
         <div class="houses-grid" id="housesGrid">
             {% for house in houses %}
             <div class="house-card" 
@@ -354,7 +354,7 @@
                     <p class="description">{{ (house.description[:100] if house.description else '') }}{% if house.description and house.description|length > 100 %}...{% endif %}</p>
                     <div class="landlord">👤 {{ house.landlord.name if house.landlord else 'Unknown' }}</div>
                     <span class="status {{ house.status if house.status else 'available' }}">{{ house.status if house.status else 'available' }}</span>
-                    </a>
+                    <a href="{{ url_for('house_detail', house_id=house.id) }}" class="btn-view-details">view Details</a>
                 </div>
             </div>
             {% else %}
