@@ -58,6 +58,35 @@
             border-radius: 6px;
             text-align: center;
         }
+        /* Search bar that toggles the filters */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+        .search-bar:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+        .search-bar .search-icon {
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+        .search-bar .search-placeholder {
+            color: #999;
+            font-size: 1rem;
+        }
+        .filters-section.hidden {
+            display: none;
+        }
         .hero-section {
             text-align: center;
             padding: 40px 20px;
@@ -272,8 +301,14 @@
             {% endif %}
         {% endwith %}
 
-        <!-- Filters Section -->
-        <div class="filters-section">
+        <!-- Search bar (click to reveal filters) -->
+        <div class="search-bar" id="searchBar">
+            <span class="search-icon">🔍</span>
+            <span class="search-placeholder">Search houses</span>
+        </div>
+
+        <!-- Filters Section (hidden until search bar is clicked) -->
+        <div class="filters-section hidden" id="filtersSection">
             <div class="filter-row">
                 <div class="filter-group">
                     <label>🏙️ District</label>
@@ -384,6 +419,14 @@
         const resetBtn = document.getElementById('resetFilters');
         const filterStats = document.getElementById('filterStats');
         const houses = document.querySelectorAll('.house-card');
+
+        // Search bar toggles the filters section
+        const searchBar = document.getElementById('searchBar');
+        const filtersSection = document.getElementById('filtersSection');
+
+        searchBar.addEventListener('click', () => {
+            filtersSection.classList.toggle('hidden');
+        });
 
         // Function to update town dropdown based on selected district
         function updateTownDropdown() {
