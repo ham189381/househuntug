@@ -94,6 +94,45 @@
             border-radius: 12px;
             color: white;
             margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Slideshow background layer */
+        .hero-slideshow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .hero-slide.active {
+            opacity: 1;
+        }
+        /* Dark overlay so the text stays readable */
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(102, 126, 234, 0.55);
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
         }
         .hero-section h2 {
             font-size: 2rem;
@@ -289,8 +328,18 @@
 
     <div class="container main">
         <div class="hero-section">
-            <h2>Find Your Perfect Rental Home</h2>
-            <p>Browse through our collection of verified houses across Kampala, Wakiso, and Mukono</p>
+            <div class="hero-slideshow" id="heroSlideshow">
+                {% for house in houses[:5] %}
+                    {% if house.image_urls and house.image_urls|length > 0 %}
+                    <div class="hero-slide {% if loop.first %}active{% endif %}" style="background-image: url('{{ house.image_urls[0] }}');"></div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h2>Find Your Perfect Rental Home</h2>
+                <p>Browse through our collection of verified houses across Kampala, Wakiso, and Mukono</p>
+            </div>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -427,6 +476,17 @@
         searchBar.addEventListener('click', () => {
             filtersSection.classList.toggle('hidden');
         });
+
+        // Hero background slideshow (cycles through the recent house images)
+        const heroSlides = document.querySelectorAll('#heroSlideshow .hero-slide');
+        if (heroSlides.length > 1) {
+            let currentSlide = 0;
+            setInterval(() => {
+                heroSlides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % heroSlides.length;
+                heroSlides[currentSlide].classList.add('active');
+            }, 4000);
+        }
 
         // Function to update town dropdown based on selected district
         function updateTownDropdown() {
