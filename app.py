@@ -16,7 +16,7 @@ import cloudinary.uploader
 import cloudinary.api
 from dotenv import load_dotenv
 import sys
-import response,url_for    #this enables to create a sitemap it helps in google SEO
+import response    
 
 # Load environment variables
 load_dotenv()
