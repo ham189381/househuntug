@@ -8,7 +8,7 @@ from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy import Integer, String, Float, Text, JSON, DateTime
+from sqlalchemy import Integer, String, Float, Text, JSON, DateTime#
 from werkzeug.utils import secure_filename
 from functools import wraps
 import cloudinary
@@ -16,6 +16,7 @@ import cloudinary.uploader
 import cloudinary.api
 from dotenv import load_dotenv
 import sys
+import Response,url_for    #this enables to create a sitemap it helps in google SEO
 
 # Load environment variables
 load_dotenv()
@@ -581,6 +582,31 @@ def delete_house(house_id):
         flash(f'Error deleting house: {str(e)}', 'error')
     
     return redirect(url_for('dashboard'))
+
+
+
+#====this route enables SEO it is called a sitemap route
+
+from flask import Response, url_for
+
+@app.route('/sitemap.xml')
+def sitemap():
+    pages = [
+        'index',
+        # Add your other public page endpoint names here
+    ]
+
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+
+    for page in pages:
+        xml.append(
+            f'<url><loc>{url_for(page, _external=True)}</loc></url>'
+        )
+
+    xml.append('</urlset>')
+
+    return Response('\n'.join(xml), mimetype='application/xml')
 
 # ==================== Error Handlers ====================
 
