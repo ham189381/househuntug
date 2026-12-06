@@ -5,7 +5,7 @@ import re
 import hashlib
 from io import BytesIO
 from datetime import datetime
-from flask import Flask, render_template, request, redirect,Response, url_for, flash, session, jsonify
+from flask import Flask, render_template, request, redirect,Response, url_for, flash, session, jsonify,send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy import Integer, String, Float, Text, JSON, DateTime#
@@ -605,6 +605,10 @@ def sitemap():
     xml.append('</urlset>')
 
     return Response('\n'.join(xml), mimetype='application/xml')
+
+@app.route('/robots.txt')
+def robots():
+    return send_from_directory('.', 'robots.txt')
 
 # ==================== Error Handlers ====================
 
