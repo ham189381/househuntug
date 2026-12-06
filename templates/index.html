@@ -4,8 +4,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rental House Broker - Find Your Dream Home</title>
+    <title>Houses for Rent &amp; Sale | Browse Homes, Plots &amp; Land | househuntug</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="description" content="Browse verified houses for rent, homes for sale, and plots of land. Find your next home or upload your property free to reach thousands of tenants and buyers.">
+    <link rel="canonical" href="https://househuntug.online/">
+    <meta name="robots" content="index, follow">
+
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Houses for Rent &amp; Sale | Browse Homes, Plots &amp; Land">
+    <meta property="og:description" content="Find verified houses to rent or buy, browse plots of land, or list your property free to reach thousands of tenants and buyers.">
+    <meta property="og:url" content="https://househuntug.online/">
+    <meta property="og:image" content="https://househuntug.online/static/.jpg"><!--this has to be a logo png i can use ai to generate it--->
+    <meta property="og:site_name" content="househuntug">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Houses for Rent &amp; Sale | househuntug">
+    <meta name="twitter:description" content="Find verified houses to rent or buy, browse plots of land, or list your property free.">
+    <meta name="twitter:image" content="https://househuntug.online/static/uploads/house.jpeg">
+
+    <!-- Structured data: helps Google understand you're a real-estate marketplace -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "RealEstateAgent",
+      "name": "househuntug",
+      "url": "https://househuntug.online/",
+      "logo": "https://househuntug.online/static/uploads/house.jpeg",
+      "description": "Online marketplace for houses for rent, homes for sale, and land/plots. List your property free.",
+       "areaServed": {
+        "@type":"Country",
+        "name":"Uganda"
+       }, 
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality":"Kampala",
+    "addressCountry": "UG"
+  },
+      "sameAs": [
+        "https://facebook.com/yourpage",
+        "https://twitter.com/@HamKirungi"
+      ]
+    }
+    </script>
     <style>
         .navbar{
             background-image: url('static/uploads/house.jpeg');
@@ -348,7 +391,8 @@
 <body>
     <nav class="navbar">
         <div class="container">
-            <h1>🏠</h1>
+            <h1>Find Houses for Rent, Homes for Sale &amp; Plots of Land</h1>
+            
             <div class="nav-links">
                 <a href="{{ url_for('landlord_login') }}" class="btn-login">Login to see your property</a>
                 <a href="{{ url_for('register_landlord') }}" class="btn-register">upload your property free</a>
@@ -368,7 +412,7 @@
             <div class="hero-overlay"></div>
             <div class="hero-content">
                 <h2>Find Your Perfect Rental Home</h2>
-                <p>Browse through our collection of verified houses across Kampala, Wakiso, and Mukono</p>
+                <p>Browse through our collection of verified houses across Uganda</p>
             </div>
         </div>
 
