@@ -587,8 +587,6 @@ def delete_house(house_id):
 
 #====this route enables SEO it is called a sitemap route
 
-from flask import Response, url_for
-
 @app.route('/sitemap.xml')
 def sitemap():
     pages = [
