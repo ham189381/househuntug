@@ -1,4 +1,4 @@
-<!-- templates/index.html (Quick links + search bar restored) -->
+<!-- templates/index.html (Updated with Property Type Dropdown) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -102,32 +102,39 @@
             border-radius: 6px;
             text-align: center;
         }
-        /* Search bar that toggles the filters (restored) */
-        .search-bar {
+
+        /* ── Quick links grid (replaces search bar) ── */
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .quick-link-box {
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            text-align: center;
+            padding: 18px 10px;
             background: white;
-            padding: 12px 20px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            cursor: pointer;
             border: 1px solid #e0e0e0;
-            transition: box-shadow 0.2s, border-color 0.2s;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.3;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
+            min-height: 70px;
         }
-        .search-bar:hover {
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        .quick-link-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
             border-color: #667eea;
-        }
-        .search-bar .search-icon {
-            font-size: 1.2rem;
             color: #667eea;
         }
-        .search-bar .search-placeholder {
-            color: #999;
-            font-size: 1rem;
-        }
+
         .filters-section.hidden {
             display: none;
         }
@@ -345,37 +352,6 @@
             text-decoration: none;
             height: 100%;
         }
-        /* Quick links grid (added above the search bar) */
-        .quick-links {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-        .quick-link-box {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 18px 10px;
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            text-decoration: none;
-            color: #333;
-            font-weight: 600;
-            font-size: 0.95rem;
-            line-height: 1.3;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
-            min-height: 70px;
-        }
-        .quick-link-box:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
-            border-color: #667eea;
-            color: #667eea;
-        }
         @media (max-width: 768px) {
             .filter-row {
                 grid-template-columns: 1fr;
@@ -386,6 +362,8 @@
             .houses-grid {
                 grid-template-columns: 1fr;
             }
+
+            /* Quick links: 2 per row on mobile */
             .quick-links {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 10px;
@@ -395,6 +373,7 @@
                 font-size: 0.9rem;
                 min-height: 60px;
             }
+
             .navbar .container {
                 flex-direction: column;
                 align-items: center;
@@ -454,23 +433,17 @@
             {% endif %}
         {% endwith %}
 
-        <!-- Quick links grid -->
+        <!-- Quick links grid (replaces search bar) -->
         <div class="quick-links">
             <a href="{{ url_for('houses_for_rent') }}" class="quick-link-box">Houses for Rent</a>
             <a href="{{ url_for('houses_for_sale') }}" class="quick-link-box">Houses For Sale</a>
-            <a href="{{ url_for('land_for_sale') }}"   class="quick-link-box">Land For Sale</a>
-            <a href="{{ url_for('kisaasi_rentals') }}" class="quick-link-box">Kisaasi Rentals</a>
-            <a href="{{ url_for('ntinda_rentals') }}"  class="quick-link-box">Ntinda Rentals</a>
-            <a href="{{ url_for('contact_us') }}"      class="quick-link-box">Contact Us</a>
+            <a href="{{ url_for('land_for_sale') }}" class="quick-link-box">Land For Sale</a>
+            <a href="{{ url_for('shops_for_rent') }}" class="quick-link-box">Kisaasi Rentals</a>
+            <a href="{{ url_for('function_spaces') }}" class="quick-link-box">Ntinda Rentals</a>
+            <a href="{{ url_for('contact_us') }}" class="quick-link-box">Contact Us</a>
         </div>
 
-        <!-- Search bar (restored: click to reveal filters) -->
-        <div class="search-bar" id="searchBar">
-            <span class="search-icon">🔍</span>
-            <span class="search-placeholder">Search houses</span>
-        </div>
-
-        <!-- Filters Section (hidden until search bar is clicked) -->
+        <!-- Filters Section (still available, controlled from JS) -->
         <div class="filters-section hidden" id="filtersSection">
             <div class="filter-row">
                 <div class="filter-group">
@@ -572,7 +545,6 @@
     </div>
 
     <script>
-        // Get filter elements
         const districtFilter = document.getElementById('districtFilter');
         const townFilter = document.getElementById('townFilter');
         const priceFilter = document.getElementById('priceFilter');
@@ -580,16 +552,9 @@
         const resetBtn = document.getElementById('resetFilters');
         const filterStats = document.getElementById('filterStats');
         const houses = document.querySelectorAll('.house-card');
-
-        // Search bar toggles the filters section (restored)
-        const searchBar = document.getElementById('searchBar');
         const filtersSection = document.getElementById('filtersSection');
 
-        searchBar.addEventListener('click', () => {
-            filtersSection.classList.toggle('hidden');
-        });
-
-        // Hero background slideshow
+        // Hero slideshow
         const heroSlides = document.querySelectorAll('#heroSlideshow .hero-slide');
         if (heroSlides.length > 1) {
             let currentSlide = 0;
@@ -600,25 +565,24 @@
             }, 4000);
         }
 
-        // Update town dropdown based on selected district
         function updateTownDropdown() {
             const selectedDistrict = districtFilter.value;
             const currentTownValue = townFilter.value;
-            
+
             townFilter.innerHTML = '<option value="all">All Towns</option>';
-            
+
             const towns = new Set();
             houses.forEach(house => {
                 const houseDistrict = house.dataset.district;
                 const houseTown = house.dataset.town;
-                
+
                 if (selectedDistrict === 'all' || houseDistrict === selectedDistrict) {
                     if (houseTown && houseTown !== 'unknown') {
                         towns.add(houseTown);
                     }
                 }
             });
-            
+
             const sortedTowns = Array.from(towns).sort();
             sortedTowns.forEach(town => {
                 const option = document.createElement('option');
@@ -626,7 +590,7 @@
                 option.textContent = town.charAt(0).toUpperCase() + town.slice(1);
                 townFilter.appendChild(option);
             });
-            
+
             if (currentTownValue !== 'all' && towns.has(currentTownValue)) {
                 townFilter.value = currentTownValue;
             } else {
@@ -634,30 +598,29 @@
             }
         }
 
-        // Filter houses
         function filterHouses() {
             const selectedDistrict = districtFilter.value;
             const selectedTown = townFilter.value;
             const maxPrice = priceFilter.value;
             const selectedPropertyType = propertyTypeFilter.value;
-            
+
             let visibleCount = 0;
-            
+
             houses.forEach(house => {
                 const price = parseInt(house.dataset.price) || 0;
                 const district = house.dataset.district || '';
                 const town = house.dataset.town || '';
                 const name = house.dataset.name || '';
-                
+
                 let districtMatch = selectedDistrict === 'all' || district === selectedDistrict;
                 let townMatch = selectedTown === 'all' || town === selectedTown;
                 let priceMatch = true;
                 let propertyTypeMatch = selectedPropertyType === 'all' || name === selectedPropertyType;
-                
+
                 if (maxPrice !== 'all') {
                     priceMatch = price <= parseInt(maxPrice);
                 }
-                
+
                 if (districtMatch && townMatch && priceMatch && propertyTypeMatch) {
                     house.style.display = '';
                     visibleCount++;
@@ -665,14 +628,14 @@
                     house.style.display = 'none';
                 }
             });
-            
+
             const totalHouses = houses.length;
             if (visibleCount === totalHouses) {
                 filterStats.textContent = `Showing all ${totalHouses} properties`;
             } else {
                 filterStats.textContent = `Showing ${visibleCount} of ${totalHouses} properties`;
             }
-            
+
             const noResultsMsg = document.getElementById('noResultsMsg');
             if (visibleCount === 0 && totalHouses > 0) {
                 if (!noResultsMsg) {
@@ -691,11 +654,11 @@
             updateTownDropdown();
             filterHouses();
         });
-        
+
         townFilter.addEventListener('change', filterHouses);
         priceFilter.addEventListener('change', filterHouses);
         propertyTypeFilter.addEventListener('change', filterHouses);
-        
+
         resetBtn.addEventListener('click', () => {
             districtFilter.value = 'all';
             updateTownDropdown();
@@ -704,7 +667,7 @@
             propertyTypeFilter.value = 'all';
             filterHouses();
         });
-        
+
         updateTownDropdown();
         filterHouses();
     </script>
