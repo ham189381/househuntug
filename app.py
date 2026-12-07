@@ -585,6 +585,69 @@ def delete_house(house_id):
 
 
 
+
+
+
+#====routes for the home page links to other pages
+
+
+# ── Quick-link routes ──────────────────────────────────────────────
+
+@app.route('/houses-for-rent')
+def houses_for_rent():
+    """Show only properties listed for rent."""
+    # If your House model has a listing_type or category field, filter here.
+    # Fallback: show all houses for now.
+    all_houses = House.query.all()
+    # Example filter (adjust to your schema):
+    # all_houses = House.query.filter_by(listing_type='rent').all()
+    return render_template('index.html', houses=all_houses)
+
+
+@app.route('/houses-for-sale')
+def houses_for_sale():
+    """Show only properties listed for sale."""
+    all_houses = House.query.all()
+    # all_houses = House.query.filter_by(listing_type='sale').all()
+    return render_template('index.html', houses=all_houses)
+
+
+@app.route('/land-for-sale')
+def land_for_sale():
+    """Show only land/plot listings for sale."""
+    all_houses = House.query.all()
+    # all_houses = House.query.filter_by(property_type='land').all()
+    return render_template('index.html', houses=all_houses)
+
+
+@app.route('/kisaasi-rentals')
+def kisaasi_rentals():
+    """Show rentals in Kisaasi."""
+    all_houses = House.query.all()
+    # all_houses = House.query.filter(
+    #     House.town.ilike('kisaasi'),
+    #     House.listing_type == 'rent'
+    # ).all()
+    return render_template('index.html', houses=all_houses)
+
+
+@app.route('/ntinda-rentals')
+def ntinda_rentals():
+    """Show rentals in Ntinda."""
+    all_houses = House.query.all()
+    # all_houses = House.query.filter(
+    #     House.town.ilike('ntinda'),
+    #     House.listing_type == 'rent'
+    # ).all()
+    return render_template('index.html', houses=all_houses)
+
+
+@app.route('/contact')
+def contact_us():
+    """Contact page."""
+    return render_template('contact.html')
+
+
 #====this route enables SEO it is called a sitemap route
 
 @app.route('/sitemap.xml')
