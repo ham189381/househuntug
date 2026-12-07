@@ -620,8 +620,8 @@ def land_for_sale():
     return render_template('index.html', houses=all_houses)
 
 
-@app.route('/kisaasi-rentals')
-def kisaasi_rentals():
+@app.route('/shops-for-rent')
+def shops_for_rent():
     """Show rentals in Kisaasi."""
     all_houses = House.query.all()
     # all_houses = House.query.filter(
@@ -631,8 +631,8 @@ def kisaasi_rentals():
     return render_template('index.html', houses=all_houses)
 
 
-@app.route('/ntinda-rentals')
-def ntinda_rentals():
+@app.route('/commercial-spaces')
+def commercial_spaces():
     """Show rentals in Ntinda."""
     all_houses = House.query.all()
     # all_houses = House.query.filter(
