@@ -645,7 +645,7 @@ def functional_spaces():
 @app.route('/contact')
 def contact_us():
     """Contact page."""
-    return render_template('contact.html')
+    return render_template('index.html')
 
 
 #====this route enables SEO it is called a sitemap route
