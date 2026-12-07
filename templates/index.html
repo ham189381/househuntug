@@ -10,13 +10,12 @@
     <link rel="canonical" href="https://househuntug.online/">
     <meta name="robots" content="index, follow">
 
-
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Houses for Rent &amp; Sale | Browse Homes, Plots &amp; Land">
     <meta property="og:description" content="Find verified houses to rent or buy, browse plots of land, or list your property free to reach thousands of tenants and buyers.">
     <meta property="og:url" content="https://househuntug.online/">
-    <meta property="og:image" content="https://househuntug.online/static/.jpg"><!--this has to be a logo png i can use ai to generate it--->
+    <meta property="og:image" content="https://househuntug.online/static/.jpg">
     <meta property="og:site_name" content="househuntug">
 
     <!-- Twitter -->
@@ -25,7 +24,7 @@
     <meta name="twitter:description" content="Find verified houses to rent or buy, browse plots of land, or list your property free.">
     <meta name="twitter:image" content="https://househuntug.online/static/uploads/house.jpeg">
 
-    <!-- Structured data: helps Google understand you're a real-estate marketplace -->
+    <!-- Structured data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -34,22 +33,18 @@
       "url": "https://househuntug.online/",
       "logo": "https://househuntug.online/static/uploads/house.jpeg",
       "description": "Online marketplace for houses for rent, homes for sale, and land/plots. List your property free.",
-       "areaServed": {
-        "@type":"Country",
-        "name":"Uganda"
-       }, 
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality":"Kampala",
-    "addressCountry": "UG"
-  },
+      "areaServed": { "@type": "Country", "name": "Uganda" },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Kampala",
+        "addressCountry": "UG"
+      },
       "sameAs": [
         "https://facebook.com/yourpage",
         "https://twitter.com/@HamKirungi"
       ]
     }
     </script>
-    <!---google SEO indexing tag--->
     <meta name="google-site-verification" content="ZomTi3h4rD5IrleNML4y4i3lvsAVzMLJL2B9lfKer74" />
     <style>
         .navbar{
@@ -107,32 +102,39 @@
             border-radius: 6px;
             text-align: center;
         }
-        /* Search bar that toggles the filters */
-        .search-bar {
+
+        /* ── Quick links grid (replaces search bar) ── */
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .quick-link-box {
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            text-align: center;
+            padding: 18px 10px;
             background: white;
-            padding: 12px 20px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            cursor: pointer;
             border: 1px solid #e0e0e0;
-            transition: box-shadow 0.2s, border-color 0.2s;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.3;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
+            min-height: 70px;
         }
-        .search-bar:hover {
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        .quick-link-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
             border-color: #667eea;
-        }
-        .search-bar .search-icon {
-            font-size: 1.2rem;
             color: #667eea;
         }
-        .search-bar .search-placeholder {
-            color: #999;
-            font-size: 1rem;
-        }
+
         .filters-section.hidden {
             display: none;
         }
@@ -146,7 +148,6 @@
             position: relative;
             overflow: hidden;
         }
-        /* Slideshow background layer */
         .hero-slideshow {
             position: absolute;
             top: 0;
@@ -169,14 +170,13 @@
         .hero-slide.active {
             opacity: 1;
         }
-        /* Dark overlay so the text stays readable */
         .hero-overlay {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba();
+            background: rgba(0,0,0,0.45);
             z-index: 1;
         }
         .hero-content {
@@ -346,7 +346,6 @@
             color: #856404;
             border: 1px solid #ffeeba;
         }
-        /* Make the whole card a clickable link */
         .house-card-link {
             display: block;
             color: inherit;
@@ -364,7 +363,17 @@
                 grid-template-columns: 1fr;
             }
 
-            /* ── Navbar scaling ── */
+            /* Quick links: 2 per row on mobile */
+            .quick-links {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .quick-link-box {
+                padding: 14px 8px;
+                font-size: 0.9rem;
+                min-height: 60px;
+            }
+
             .navbar .container {
                 flex-direction: column;
                 align-items: center;
@@ -393,7 +402,6 @@
 <body>
     <nav class="navbar">
         <div class="container">
-            
             <div class="nav-links">
                 <a href="{{ url_for('landlord_login') }}" class="btn-login">Login to see your property</a>
                 <a href="{{ url_for('register_landlord') }}" class="btn-register">upload your property free</a>
@@ -425,13 +433,17 @@
             {% endif %}
         {% endwith %}
 
-        <!-- Search bar (click to reveal filters) -->
-        <div class="search-bar" id="searchBar">
-            <span class="search-icon">🔍</span>
-            <span class="search-placeholder">Search houses</span>
+        <!-- Quick links grid (replaces search bar) -->
+        <div class="quick-links">
+            <a href="{{ url_for('houses_for_rent') }}" class="quick-link-box">Houses for Rent</a>
+            <a href="{{ url_for('houses_for_sale') }}" class="quick-link-box">Houses For Sale</a>
+            <a href="{{ url_for('apartments') }}" class="quick-link-box">Apartments</a>
+            <a href="{{ url_for('kisaasi_rentals') }}" class="quick-link-box">Kisaasi Rentals</a>
+            <a href="{{ url_for('ntinda_rentals') }}" class="quick-link-box">Ntinda Rentals</a>
+            <a href="{{ url_for('contact_us') }}" class="quick-link-box">Contact Us</a>
         </div>
 
-        <!-- Filters Section (hidden until search bar is clicked) -->
+        <!-- Filters Section (still available, controlled from JS) -->
         <div class="filters-section hidden" id="filtersSection">
             <div class="filter-row">
                 <div class="filter-group">
@@ -488,8 +500,6 @@
             </div>
         </div>
 
-        
-        
         <div class="houses-grid" id="housesGrid">
             {% for house in houses %}
             <div class="house-card" 
@@ -535,7 +545,6 @@
     </div>
 
     <script>
-        // Get filter elements
         const districtFilter = document.getElementById('districtFilter');
         const townFilter = document.getElementById('townFilter');
         const priceFilter = document.getElementById('priceFilter');
@@ -543,16 +552,9 @@
         const resetBtn = document.getElementById('resetFilters');
         const filterStats = document.getElementById('filterStats');
         const houses = document.querySelectorAll('.house-card');
-
-        // Search bar toggles the filters section
-        const searchBar = document.getElementById('searchBar');
         const filtersSection = document.getElementById('filtersSection');
 
-        searchBar.addEventListener('click', () => {
-            filtersSection.classList.toggle('hidden');
-        });
-
-        // Hero background slideshow (cycles through the recent house images)
+        // Hero slideshow
         const heroSlides = document.querySelectorAll('#heroSlideshow .hero-slide');
         if (heroSlides.length > 1) {
             let currentSlide = 0;
@@ -563,28 +565,24 @@
             }, 4000);
         }
 
-        // Function to update town dropdown based on selected district
         function updateTownDropdown() {
             const selectedDistrict = districtFilter.value;
             const currentTownValue = townFilter.value;
-            
-            // Clear current options except "All Towns"
+
             townFilter.innerHTML = '<option value="all">All Towns</option>';
-            
-            // Get unique towns from houses based on selected district
+
             const towns = new Set();
             houses.forEach(house => {
                 const houseDistrict = house.dataset.district;
                 const houseTown = house.dataset.town;
-                
+
                 if (selectedDistrict === 'all' || houseDistrict === selectedDistrict) {
                     if (houseTown && houseTown !== 'unknown') {
                         towns.add(houseTown);
                     }
                 }
             });
-            
-            // Add towns to dropdown
+
             const sortedTowns = Array.from(towns).sort();
             sortedTowns.forEach(town => {
                 const option = document.createElement('option');
@@ -592,8 +590,7 @@
                 option.textContent = town.charAt(0).toUpperCase() + town.slice(1);
                 townFilter.appendChild(option);
             });
-            
-            // Restore previous town selection if still valid
+
             if (currentTownValue !== 'all' && towns.has(currentTownValue)) {
                 townFilter.value = currentTownValue;
             } else {
@@ -601,32 +598,29 @@
             }
         }
 
-        // Function to filter houses
         function filterHouses() {
             const selectedDistrict = districtFilter.value;
             const selectedTown = townFilter.value;
             const maxPrice = priceFilter.value;
             const selectedPropertyType = propertyTypeFilter.value;
-            
+
             let visibleCount = 0;
-            
+
             houses.forEach(house => {
                 const price = parseInt(house.dataset.price) || 0;
                 const district = house.dataset.district || '';
                 const town = house.dataset.town || '';
                 const name = house.dataset.name || '';
-                
-                // Apply filters
+
                 let districtMatch = selectedDistrict === 'all' || district === selectedDistrict;
                 let townMatch = selectedTown === 'all' || town === selectedTown;
                 let priceMatch = true;
                 let propertyTypeMatch = selectedPropertyType === 'all' || name === selectedPropertyType;
-                
-                // Price filter
+
                 if (maxPrice !== 'all') {
                     priceMatch = price <= parseInt(maxPrice);
                 }
-                
+
                 if (districtMatch && townMatch && priceMatch && propertyTypeMatch) {
                     house.style.display = '';
                     visibleCount++;
@@ -634,16 +628,14 @@
                     house.style.display = 'none';
                 }
             });
-            
-            // Update stats
+
             const totalHouses = houses.length;
             if (visibleCount === totalHouses) {
                 filterStats.textContent = `Showing all ${totalHouses} properties`;
             } else {
                 filterStats.textContent = `Showing ${visibleCount} of ${totalHouses} properties`;
             }
-            
-            // Show message if no results
+
             const noResultsMsg = document.getElementById('noResultsMsg');
             if (visibleCount === 0 && totalHouses > 0) {
                 if (!noResultsMsg) {
@@ -658,17 +650,15 @@
             }
         }
 
-        // Event listeners
         districtFilter.addEventListener('change', () => {
             updateTownDropdown();
             filterHouses();
         });
-        
+
         townFilter.addEventListener('change', filterHouses);
         priceFilter.addEventListener('change', filterHouses);
         propertyTypeFilter.addEventListener('change', filterHouses);
-        
-        // Reset all filters
+
         resetBtn.addEventListener('click', () => {
             districtFilter.value = 'all';
             updateTownDropdown();
@@ -677,11 +667,8 @@
             propertyTypeFilter.value = 'all';
             filterHouses();
         });
-        
-        // Initialize town dropdown on page load
+
         updateTownDropdown();
-        
-        // Initial filter to set correct counts
         filterHouses();
     </script>
 </body>
