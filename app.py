@@ -631,8 +631,8 @@ def shops_for_rent():
     return render_template('index.html', houses=all_houses)
 
 
-@app.route('/functional-spaces')
-def functional_spaces():
+@app.route('/function-spaces')
+def function_spaces():
     """Show rentals in Ntinda."""
     all_houses = House.query.all()
     # all_houses = House.query.filter(
