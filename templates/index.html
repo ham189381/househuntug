@@ -128,6 +128,30 @@
             transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, color 0.2s;
             min-height: 70px;
         }
+
+
+        .quick-link-box {
+            flex-direction: column;
+            gap: 4px;
+       }
+       .quick-link-main {
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.2;
+       }
+      .quick-link-sub {
+           font-size: 0.7rem;
+           color: #888;
+           font-weight: 400;
+           line-height: 1.1;
+       }
+      @media (max-width: 768px) {
+          .quick-link-sub {
+          font-size: 0.65rem;
+       }
+   }
+
+        
         .quick-link-box:hover {
             transform: translateY(-3px);
             box-shadow: 0 6px 14px rgba(0,0,0,0.1);
@@ -555,7 +579,10 @@
 
         <!-- Quick links grid (replaces search bar) -->
         <div class="quick-links">
-            <a href="{{ url_for('houses_for_rent') }}" class="quick-link-box">Houses for Rent</a>
+            <a href="{{ url_for('houses_for_rent') }}" class="quick-link-box">
+               <span class="quick-link-main">Diaspora desk</span>
+               <span class="quick-link-sub">buy from abroad</span>
+            </a>
             <a href="{{ url_for('houses_for_sale') }}" class="quick-link-box">Houses For Sale</a>
             <a href="{{ url_for('land_for_sale') }}" class="quick-link-box">Land For Sale</a>
             <a href="{{ url_for('shops_for_rent') }}" class="quick-link-box">Kisaasi Rentals</a>
