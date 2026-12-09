@@ -48,7 +48,9 @@
     <meta name="google-site-verification" content="ZomTi3h4rD5IrleNML4y4i3lvsAVzMLJL2B9lfKer74" />
     <style>
         .navbar{
-            background: transparent;
+            background-image: url('static/uploads/house.');
+            background-size: cover;
+            background-position: center;
             padding: 15px 20px;
             box-sizing: border-box;
         }
@@ -291,39 +293,82 @@
             border-radius: 12px;
             grid-column: 1 / -1;
         }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background-image: url('static/uploads/house.');
+            background-size: cover;
+            background-position: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            min-height: 80px;
+        }
+        .navbar .container {
+            display: flex;
+            align-items: stretch;
+            justify-content: flex-start;
+            flex-wrap: nowrap;
+            gap: 0;
+            padding: 0;
+            min-height: 80px;
+            background: none;
+        }
+        /* Logo at start, full height of parent */
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            height: auto;
+            margin-right: 15px;
+        }
+        .nav-logo img {
+            height: 100%;
+            max-height: 80px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
         .nav-links {
             display: flex;
-            gap: 15px;
+            gap: 10px;
             align-items: center;
             flex-wrap: wrap;
-            justify-content: center;
+            justify-content: flex-start;
         }
-        .btn-login {
-            background: transparent;
+        .nav-link {
             color: white;
-            padding: 8px 20px;
-            border-radius: 25px;
             text-decoration: none;
-            font-weight: bold;
-            border: 2px solid white;
-            transition: all 0.2s;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 6px;
+            background: #1e5fd6;      /* blue related */
+            transition: background 0.2s, transform 0.2s;
+            white-space: nowrap;
+            font-size: 0.95rem;
         }
-        .btn-login:hover {
-            background: white;
-            color: #667eea;
+        .nav-link:hover {
+            background: #1448a8;      /* darker blue */
+            transform: translateY(-1px);
         }
+        .btn-login,
         .btn-register {
-            background: white;
-            color: #667eea;
-            padding: 8px 20px;
-            border-radius: 25px;
+            color: white;
             text-decoration: none;
             font-weight: bold;
-            transition: transform 0.2s;
+            padding: 10px 18px;
+            border-radius: 6px;
+            background: #3a7bd5;      /* blue related */
+            transition: background 0.2s, transform 0.2s;
+            white-space: nowrap;
+            font-size: 0.95rem;
+            border: none;
         }
+        .btn-login:hover,
         .btn-register:hover {
-            transform: scale(1.05);
+            background: #2a5fa8;
+            transform: translateY(-1px);
         }
+
         .alert {
             padding: 12px;
             border-radius: 8px;
@@ -372,27 +417,34 @@
                 min-height: 60px;
             }
 
-            .navbar .container {
-                flex-direction: column;
-                align-items: center;
-                gap: 10px;
+            .navbar {
                 padding: 0 10px;
+                min-height: 70px;
             }
-            .navbar h1 {
-                 width: 100%;
-                justify-content: center;
-                gap: 8px;
+            .navbar .container {
+                flex-direction: row;
+                align-items: center;
+                gap: 0;
+                padding: 0;
+                min-height: 70px;
+            }
+            .nav-logo {
+                margin-right: 8px;
+                height: auto;
+            }
+            .nav-logo img {
+                max-height: 70px;
             }
             .nav-links {
-                width: 100%;
-                justify-content: center;
-                gap: 8px;
+                flex: 1;
+                justify-content: flex-end;
+                gap: 6px;
             }
+            .nav-link,
             .btn-login,
             .btn-register {
-                padding: 6px 14px;
-                font-size: 0.85rem;
-                white-space: nowrap;
+                padding: 7px 10px;
+                font-size: 0.78rem;
             }
         }
     </style>
@@ -400,9 +452,16 @@
 <body>
     <nav class="navbar">
         <div class="container">
+            <!-- Logo at the very beginning, full height of parent -->
+            <a href="{{ url_for('index') }}" class="nav-logo">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="househuntug logo">
+            </a>
+            <!-- Nav links: white text, blue background -->
             <div class="nav-links">
                 <a href="{{ url_for('landlord_login') }}" class="btn-login">Login to see your property</a>
-                <a href="{{ url_for('register_landlord') }}" class="btn-register">Advertise your property Here</a>
+                <a href="{{ url_for('register_landlord') }}" class="btn-register">upload your property free</a>
+                <a href="{{ url_for('houses_for_rent') }}" class="nav-link">Houses for Rent</a>
+                <a href="{{ url_for('houses_for_sale') }}" class="nav-link">Houses for Sale</a>
             </div>
         </div>
     </nav>
@@ -436,8 +495,8 @@
             <a href="{{ url_for('houses_for_rent') }}" class="quick-link-box">Houses for Rent</a>
             <a href="{{ url_for('houses_for_sale') }}" class="quick-link-box">Houses For Sale</a>
             <a href="{{ url_for('land_for_sale') }}" class="quick-link-box">Land For Sale</a>
-            <a href="{{ url_for('shops_for_rent') }}" class="quick-link-box">Shops For Rent</a>
-            <a href="{{ url_for('function_spaces') }}" class="quick-link-box">Function Spaces</a>
+            <a href="{{ url_for('shops_for_rent') }}" class="quick-link-box">Kisaasi Rentals</a>
+            <a href="{{ url_for('function_spaces') }}" class="quick-link-box">Ntinda Rentals</a>
             <a href="{{ url_for('contact_us') }}" class="quick-link-box">Contact Us</a>
         </div>
 
