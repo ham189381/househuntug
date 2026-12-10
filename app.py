@@ -647,6 +647,11 @@ def contact_us():
     """Contact page."""
     return render_template('index.html')
 
+@app.route("/diaspora")
+def diaspora():
+    return render_template("diaspora.html")
+
+
 
 #====this route enables SEO it is called a sitemap route
 
