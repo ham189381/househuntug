@@ -653,6 +653,54 @@ def diaspora():
 
 
 
+
+
+# ==================== Live Video Tour Request (WhatsApp) ====================
+
+# Your WhatsApp number — change this to your real number (with country code, no +, no spaces)
+TOUR_WHATSAPP_NUMBER = os.environ.get('TOUR_WHATSAPP_NUMBER', '256703446623')
+
+
+@app.route('/request-video-tour', methods=['GET'])
+def request_tour_form():
+    """Show the live video tour request form."""
+    return render_template('request_tour.html')
+
+
+@app.route('/request-video-tour', methods=['POST'])
+def request_video_tour():
+    """Handle live video tour requests — redirect user to WhatsApp with pre-filled message."""
+    whatsapp_phone = request.form.get('whatsapp_phone', '').strip()
+
+    if not whatsapp_phone:
+        flash('Please enter your WhatsApp phone number.', 'error')
+        return redirect(url_for('request_tour_form'))
+
+    # Validate the phone number
+    clean_phone = re.sub(r'[\s\-]', '', whatsapp_phone)
+    if not re.match(r'^\+?[0-9]{10,15}$', clean_phone):
+        flash('Please enter a valid phone number (10-15 digits with country code).', 'error')
+        return redirect(url_for('request_tour_form'))
+
+    # Build the pre-filled WhatsApp message
+    message = (
+        f"Hello househuntug! I would like to request a LIVE VIDEO TOUR.\n\n"
+        f"My WhatsApp number is: {whatsapp_phone}\n\n"
+        f"Please contact me to arrange the tour. Thank you!"
+    )
+
+    # URL-encode the message so it works in a URL
+    from urllib.parse import quote
+    encoded_message = quote(message)
+
+    # Redirect the user to WhatsApp (works on mobile app and WhatsApp Web on desktop)
+    whatsapp_url = f"https://wa.me/{TOUR_WHATSAPP_NUMBER}?text={encoded_message}"
+    return redirect(whatsapp_url)
+
+
+
+
+
 #====this route enables SEO it is called a sitemap route
 
 @app.route('/sitemap.xml')
