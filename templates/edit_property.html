@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Property · HouseHunt UG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #fafafa; margin: 0; color: #222; }
+    .wrap { max-width: 820px; margin: 30px auto; padding: 0 16px; }
+    label { display: block; font-size: 14px; margin-top: 10px; }
+    input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ccc;
+                              border-radius: 6px; font: inherit; }
+    .row { display: grid; gap: 12px; }
+    .row.c2 { grid-template-columns: 1fr 1fr; }
+    .row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+    .btn { background: #0a7; color: #fff; border: none; padding: 12px 22px;
+           border-radius: 8px; font-size: 16px; cursor: pointer; }
+    .btn-cancel { padding: 12px 22px; border: 1px solid #ccc; border-radius: 8px;
+                  text-decoration: none; color: #333; display: inline-block; margin-left: 8px; }
+    h3 { margin: 18px 0 8px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Edit {{ prop.property_type_label }}</h2>
+  <form method="POST" enctype="multipart/form-data">
+    <label>Title<input name="title" value="{{ prop.title }}" required></label>
+    <label>Description<textarea name="description" rows="4">{{ prop.description }}</textarea></label>
+    <div class="row c2">
+      <label>Price<input name="price" type="number" step="0.01" value="{{ prop.price }}"></label>
+      <label>Currency
+        <select name="price_label">
+          {% for c in ['UGX','USD','UGX/month','USD/month','UGX/year'] %}
+            <option {% if prop.price_label==c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>District<input name="district" value="{{ prop.district }}" required></label>
+      <label>Town<input name="town" value="{{ prop.town }}" required></label>
+      <label>Status
+        <select name="status">
+          {% for s in ['available','taken','sold'] %}
+            <option {% if prop.status==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    {% if prop.property_type in ('house_rent','house_sale') %}
+      <h3>House Details</h3>
+      <div class="row c3">
+        <label>Bedrooms<input name="bedrooms" type="number" value="{{ prop.bedrooms or '' }}"></label>
+        <label>Bathrooms<input name="bathrooms" type="number" value="{{ prop.bathrooms or '' }}"></label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:26px;">
+          <input type="checkbox" name="furnished" {% if prop.furnished %}checked{% endif %}
+                 style="width:auto;"> Furnished</label>
+      </div>
+    {% endif %}
+
+    {% if prop.property_type == 'land_sale' %}
+      <h3>Land Details</h3>
+      <div class="row c2">
+        <label>Size<input name="size" value="{{ prop.size or '' }}"></label>
+        <label>Tenure<input name="tenure" value="{{ prop.tenure or '' }}"></label>
+      </div>
+    {% endif %}
+
+    {% if prop.property_type == 'space_let' %}
+      <h3>Space Details</h3>
+      <div class="row c2">
+        <label>Space Type<input name="space_type" value="{{ prop.space_type or '' }}"></label>
+        <label>Lease Terms<input name="lease_terms" value="{{ prop.lease_terms or '' }}"></label>
+      </div>
+    {% endif %}
+
+    <h3>Replace Photos (leave blank to keep existing)</h3>
+    <div class="row c2">
+      {% for i in range(1,5) %}
+        <input type="file" name="image{{ i }}" accept="image/*">
+      {% endfor %}
+    </div>
+
+    <h3>Replace Video</h3>
+    <input type="file" name="video" accept="video/*">
+
+    <div style="margin-top:22px;">
+      <button type="submit" class="btn">Save Changes</button>
+      <a href="{{ url_for('dashboard') }}" class="btn-cancel">Cancel</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>
