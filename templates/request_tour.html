@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Request a Live Video Property Tour | househuntug</title>
+    <title>Request a Live Video Tour | househuntug</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
         .tour-page {
@@ -136,7 +136,7 @@
          }
 
         .tour-info-box {
-            background-image: url('{{ url_for("static", filename="uploads/diaspora.png") }}');
+            background-image: url('{{ url_for("static", filename="uploads/house.jpeg") }}');
             background-size: cover;
             background-repeat: no-repeat;
             background-position: center;
@@ -158,8 +158,8 @@
 <body>
     <div class="container main">
         <div class="tour-page">
-            <h1>Request a Live Video Property Tour</h1>
-            <p class="subtitle">At your Comfort, tour Houses or Land in Uganda On live Video with an Agent Present on Ground.</p>
+            <h1>Request a Live Video Tour</h1>
+            <p class="subtitle">Enter your WhatsApp number below. We'll open WhatsApp so you can send us your request instantly.</p>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
