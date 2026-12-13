@@ -1,439 +1,107 @@
-<!-- templates/dashboard.html (Complete with District and Status Filters) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Rental Broker</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .dashboard-header {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .dashboard-header h2 {
-            margin-bottom: 10px;
-            color: #333;
-        }
-        .dashboard-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-        .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-        }
-        .stat-number {
-            font-size: 2rem;
-            font-weight: bold;
-        }
-        .stat-label {
-            font-size: 0.9rem;
-            margin-top: 5px;
-            opacity: 0.9;
-        }
-        .filters-section {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .filter-group {
-            margin-bottom: 15px;
-        }
-        .filter-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #333;
-        }
-        select, .search-input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-        .filter-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        .btn-reset {
-            background: #6c757d;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 1rem;
-            margin-top: 10px;
-        }
-        .btn-reset:hover {
-            background: #5a6268;
-        }
-        .filter-stats {
-            margin-top: 15px;
-            padding: 10px;
-            background: #e9ecef;
-            border-radius: 6px;
-            text-align: center;
-        }
-        .price {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #28a745;
-            margin: 10px 0;
-        }
-        .rooms {
-            color: #666;
-            font-size: 0.9rem;
-            margin: 5px 0;
-        }
-        .status {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            margin: 10px 0;
-        }
-        .status.available {
-            background: #d4edda;
-            color: #155724;
-        }
-        .status.rented {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        .status.maintenance {
-            background: #fff3cd;
-            color: #856404;
-        }
-        .house-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        .btn-view, .btn-edit, .btn-delete {
-            padding: 6px 12px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-            border: none;
-            cursor: pointer;
-        }
-        .btn-view {
-            background: #667eea;
-            color: white;
-        }
-        .btn-edit {
-            background: #ffc107;
-            color: #333;
-        }
-        .btn-delete {
-            background: #dc3545;
-            color: white;
-        }
-        .btn-view:hover, .btn-edit:hover, .btn-delete:hover {
-            opacity: 0.8;
-            transform: translateY(-2px);
-        }
-        .houses-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 25px;
-            margin-top: 20px;
-        }
-        .house-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-        .house-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-        }
-        .house-thumb {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-        }
-        .house-info {
-            padding: 15px;
-        }
-        .no-image {
-            height: 200px;
-            background: #ddd;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #666;
-        }
-        .no-houses {
-            text-align: center;
-            padding: 50px;
-            background: white;
-            border-radius: 12px;
-            grid-column: 1 / -1;
-        }
-        .btn-add-house {
-            display: inline-block;
-            background: #28a745;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-        .btn-add-house:hover {
-            background: #218838;
-        }
-        @media (max-width: 768px) {
-            .filter-row {
-                grid-template-columns: 1fr;
-            }
-            .dashboard-stats {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · HouseHunt UG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #fafafa; margin: 0; color: #222; }
+    .wrap { max-width: 1100px; margin: 30px auto; padding: 0 16px; }
+    .flash { padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+    .flash.error { background: #fee; } .flash.success { background: #efe; }
+    .flash.info, .flash.warning { background: #eef; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    .btn-primary { background: #0a7; color: #fff; padding: 10px 16px;
+                   border-radius: 8px; text-decoration: none; font-size: 14px; }
+    .btn-secondary { padding: 10px 16px; border: 1px solid #ccc; border-radius: 8px;
+                     text-decoration: none; color: #333; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+            gap: 14px; }
+    .card { border: 1px solid #eee; border-radius: 10px; overflow: hidden; background: #fff; }
+    .card img, .card .noimg { width: 100%; height: 140px; object-fit: cover; background: #ddd; }
+    .card .body { padding: 10px; }
+    h3.section { margin-top: 24px; border-left: 4px solid #0a7; padding-left: 10px; }
+    .status { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+    .status.available { background: #efe; }
+    .status.taken, .status.sold { background: #fee; }
+  </style>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <h1>🏠 Welcome, {{ landlord.name }}</h1>
-            <div class="nav-links">
-                <a href="{{ url_for('add_house') }}" class="btn-register" style="background: #28a745;">+ Add New House</a>
-                <a href="{{ url_for('logout') }}" class="btn-back">Logout</a>
-            </div>
-        </div>
-    </nav>
+<div class="wrap">
 
-    <div class="container main">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+  <h1>Welcome, {{ landlord.name }} 👋</h1>
+  <p style="color:#666;">{{ landlord.town }}, {{ landlord.district }} · 📞 {{ landlord.phone }}</p>
 
-        <!-- Dashboard Header with Stats -->
-        <div class="dashboard-header">
-            <h2>My Properties Dashboard</h2>
-            <p>District: {{ landlord.district }} | Town: {{ landlord.town }} | Phone: {{ landlord.phone }}</p>
-            
-            <div class="dashboard-stats">
-                <div class="stat-card">
-                    <div class="stat-number">{{ houses|length }}</div>
-                    <div class="stat-label">Total Properties</div>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-                    <div class="stat-number">{{ houses|selectattr('status', 'equalto', 'available')|list|length }}</div>
-                    <div class="stat-label">Available for Rent</div>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
-                    <div class="stat-number">{{ houses|selectattr('status', 'equalto', 'rented')|list|length }}</div>
-                    <div class="stat-label">Currently Rented</div>
-                </div>
-                <div class="stat-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
-                    <div class="stat-number">{{ houses|selectattr('status', 'equalto', 'maintenance')|list|length }}</div>
-                    <div class="stat-label">Under Maintenance</div>
-                </div>
-            </div>
-        </div>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat,msg in msgs %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
 
-        <!-- Filters Section -->
-        <div class="filters-section">
-            <div class="filter-row">
-                <div class="filter-group">
-                    <label>🏙️ Filter by District</label>
-                    <select id="dashboardDistrictFilter">
-                        <option value="all">All Districts</option>
-                        <option value="kampala">Kampala</option>
-                        <option value="wakiso">Wakiso</option>
-                        <option value="mukono">Mukono</option>
-                    </select>
-                </div>
-                
-                <div class="filter-group">
-                    <label>📊 Filter by Status</label>
-                    <select id="dashboardStatusFilter">
-                        <option value="all">All Status</option>
-                        <option value="available">Available</option>
-                        <option value="rented">Rented</option>
-                        <option value="maintenance">Under Maintenance</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="filter-group">
-                <label>🔍 Search by Property Name or Town</label>
-                <input type="text" id="dashboardSearchInput" placeholder="e.g., Cozy Apartment, Ntinda, Kira..." class="search-input">
-            </div>
-            
-            <button id="resetDashboardFilters" class="btn-reset">Reset All Filters</button>
-            <div class="filter-stats" id="dashboardFilterStats">
-                Showing all properties
-            </div>
-        </div>
+  <div class="actions">
+    {% for key,label in PROPERTY_TYPES.items() %}
+      <a href="{{ url_for('add_property', ptype=key) }}" class="btn-primary">+ {{ label }}</a>
+    {% endfor %}
+    <a href="{{ url_for('profile') }}" class="btn-secondary">Profile</a>
+    <a href="{{ url_for('logout') }}" class="btn-secondary">Logout</a>
+  </div>
 
-        <!-- Houses Grid -->
-        <div class="houses-grid" id="dashboardHousesGrid">
-            {% for house in houses %}
-            <div class="house-card" 
-                 data-district="{{ house.district.lower() if house.district else '' }}" 
-                 data-status="{{ house.status if house.status else '' }}"
-                 data-name="{{ house.house_name.lower() if house.house_name else '' }}"
-                 data-town="{{ house.town.lower() if house.town else '' }}">
-                {% if house.image_urls and house.image_urls|length > 0 %}
-                <img src="{{ house.image_urls[0] }}" alt="{{ house.house_name }}" class="house-thumb">
-                {% else %}
-                <div class="no-image">No image</div>
-                {% endif %}
-                <div class="house-info">
-                    <h3>{{ house.house_name if house.house_name else 'Unnamed Property' }}</h3>
-                    <p class="location">📍 {{ house.district if house.district else 'Unknown' }}, {{ house.town if house.town else 'Unknown' }}</p>
-                    <p class="price">💰 
-                        {% if house.rent_price %}
-                            {{ "{:,.0f}".format(house.rent_price|int) }} UGX/month
-                        {% else %}
-                            Price not set
-                        {% endif %}
-                    </p>
-                    <p class="rooms">🛏️ {{ house.bedrooms if house.bedrooms else '?' }} beds | 🚿 {{ house.bathrooms if house.bathrooms else '?' }} baths</p>
-                    <p class="description">{{ (house.description[:80] if house.description else '') }}{% if house.description and house.description|length > 80 %}...{% endif %}</p>
-                    <span class="status {{ house.status if house.status else 'available' }}">{{ house.status if house.status else 'available' }}</span>
-                    <div class="house-actions">
-                        <a href="{{ url_for('house_detail', house_id=house.id) }}" class="btn-view" target="_blank">View</a>
-                        <a href="{{ url_for('edit_house', house_id=house.id) }}" class="btn-edit">Edit</a>
-                        <button onclick="deleteHouse({{ house.id }})" class="btn-delete">Delete</button>
-                    </div>
-                </div>
+  <hr style="margin:30px 0;">
+  <h2>My Properties</h2>
+
+  {% for key,label in PROPERTY_TYPES.items() %}
+    {% set items = grouped[key] %}
+    <h3 class="section">{{ label }} <span style="color:#888;font-weight:400;">({{ items|length }})</span></h3>
+
+    {% if not items %}
+      <p style="color:#999;font-size:14px;">No {{ label|lower }} registered yet.
+        <a href="{{ url_for('add_property', ptype=key) }}" style="color:#0a7;">Add one →</a></p>
+    {% else %}
+      <div class="grid">
+        {% for p in items %}
+          <div class="card">
+            {% if p.image_urls %}<img src="{{ p.image_urls[0] }}">{% else %}<div class="noimg"></div>{% endif %}
+            <div class="body">
+              <h4 style="margin:0 0 4px;">{{ p.title }}</h4>
+              <p style="margin:2px 0;font-size:13px;color:#666;">{{ p.town }}, {{ p.district }}</p>
+              <p style="margin:6px 0;font-weight:700;">{{ p.price_label }} {{ '{:,.0f}'.format(p.price) }}</p>
+              <p style="margin:2px 0 8px;font-size:12px;">
+                Status: <span class="status {{ p.status }}">{{ p.status }}</span>
+              </p>
+              <div style="display:flex;gap:6px;font-size:13px;">
+                <a href="{{ url_for('property_detail', pid=p.id) }}" style="color:#0a7;">View</a> ·
+                <a href="{{ url_for('edit_property', pid=p.id) }}" style="color:#0a7;">Edit</a> ·
+                <a href="{{ url_for('delete_property', pid=p.id) }}"
+                   onclick="return confirm('Delete this property?')" style="color:#c00;">Delete</a>
+              </div>
             </div>
-            {% else %}
-            <div class="no-houses">
-                <p>You haven't added any houses yet.</p>
-                <a href="{{ url_for('add_house') }}" class="btn-add-house">+ Add Your First House</a>
-            </div>
-            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  {% if houses %}
+    <hr style="margin:30px 0;">
+    <h2>Legacy Rent Listings</h2>
+    <div class="grid">
+      {% for h in houses %}
+        <div class="card" style="padding:12px;">
+          <h4 style="margin:0 0 4px;">{{ h.house_name }}</h4>
+          <p style="margin:2px 0;font-size:13px;color:#666;">{{ h.town }}, {{ h.district }}</p>
+          <p style="margin:6px 0;font-weight:700;">UGX {{ '{:,.0f}'.format(h.rent_price) }}</p>
+          <div style="font-size:13px;">
+            <a href="{{ url_for('house_detail', house_id=h.id) }}" style="color:#0a7;">View</a> ·
+            <a href="{{ url_for('edit_house', house_id=h.id) }}" style="color:#0a7;">Edit</a> ·
+            <a href="{{ url_for('delete_house', house_id=h.id) }}"
+               onclick="return confirm('Delete?')" style="color:#c00;">Delete</a>
+          </div>
         </div>
+      {% endfor %}
     </div>
+  {% endif %}
 
-    <script>
-        // Get filter elements
-        const districtFilter = document.getElementById('dashboardDistrictFilter');
-        const statusFilter = document.getElementById('dashboardStatusFilter');
-        const searchInput = document.getElementById('dashboardSearchInput');
-        const resetBtn = document.getElementById('resetDashboardFilters');
-        const filterStats = document.getElementById('dashboardFilterStats');
-        const houses = document.querySelectorAll('#dashboardHousesGrid .house-card');
-        
-        // Function to filter houses
-        function filterDashboardHouses() {
-            const selectedDistrict = districtFilter.value;
-            const selectedStatus = statusFilter.value;
-            const searchTerm = searchInput.value.toLowerCase();
-            
-            let visibleCount = 0;
-            
-            houses.forEach(house => {
-                const district = house.dataset.district || '';
-                const status = house.dataset.status || '';
-                const name = house.dataset.name || '';
-                const town = house.dataset.town || '';
-                
-                // Apply filters
-                let districtMatch = selectedDistrict === 'all' || district === selectedDistrict;
-                let statusMatch = selectedStatus === 'all' || status === selectedStatus;
-                let searchMatch = searchTerm === '' || 
-                    name.includes(searchTerm) || 
-                    town.includes(searchTerm);
-                
-                if (districtMatch && statusMatch && searchMatch) {
-                    house.style.display = '';
-                    visibleCount++;
-                } else {
-                    house.style.display = 'none';
-                }
-            });
-            
-            // Update stats
-            const totalHouses = houses.length;
-            if (totalHouses > 0) {
-                if (visibleCount === totalHouses) {
-                    filterStats.textContent = `Showing all ${totalHouses} properties`;
-                } else {
-                    filterStats.textContent = `Showing ${visibleCount} of ${totalHouses} properties`;
-                }
-            } else {
-                filterStats.textContent = 'No properties found';
-            }
-            
-            // Show message if no results
-            const housesGrid = document.getElementById('dashboardHousesGrid');
-            const existingNoResults = document.querySelector('.no-results-message');
-            
-            if (visibleCount === 0 && totalHouses > 0) {
-                if (!existingNoResults) {
-                    const msg = document.createElement('div');
-                    msg.className = 'no-results-message';
-                    msg.style.cssText = 'text-align: center; padding: 50px; background: white; border-radius: 12px; grid-column: 1 / -1;';
-                    msg.innerHTML = '<p>😕 No properties match your filters.</p><p>Try adjusting your search criteria!</p>';
-                    housesGrid.appendChild(msg);
-                }
-            } else if (existingNoResults) {
-                existingNoResults.remove();
-            }
-        }
-        
-        // Delete house function
-        function deleteHouse(houseId) {
-            if (confirm('Are you sure you want to delete this house? This action cannot be undone!')) {
-                window.location.href = `/house/delete/${houseId}`;
-            }
-        }
-        
-        // Event listeners
-        if (districtFilter) districtFilter.addEventListener('change', filterDashboardHouses);
-        if (statusFilter) statusFilter.addEventListener('change', filterDashboardHouses);
-        if (searchInput) searchInput.addEventListener('keyup', filterDashboardHouses);
-        
-        // Reset all filters
-        if (resetBtn) {
-            resetBtn.addEventListener('click', () => {
-                if (districtFilter) districtFilter.value = 'all';
-                if (statusFilter) statusFilter.value = 'all';
-                if (searchInput) searchInput.value = '';
-                filterDashboardHouses();
-            });
-        }
-        
-        // Initial filter to set correct counts
-        if (houses.length > 0) {
-            filterDashboardHouses();
-        }
-        
-        // Live search as user types
-        if (searchInput) {
-            searchInput.addEventListener('keyup', function() {
-                filterDashboardHouses();
-            });
-        }
-    </script>
+</div>
 </body>
 </html>
