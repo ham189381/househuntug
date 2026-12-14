@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — HouseHuntUG</title>
+
+  <!-- ============================================================
+       COPY YOUR EXISTING <head> LINKS HERE
+       (Bootstrap CSS, your stylesheet, favicon, logo meta, etc.)
+       Example from your other templates:
+       <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+       <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+       ============================================================ -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* ---- Scoped styles for the About page ---- */
+    .about-hero {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 60%, #084298 100%);
+      color: #fff;
+      padding: 3.5rem 0 3rem;
+    }
+    .about-hero h1 { font-weight: 800; letter-spacing: -0.5px; }
+    .about-hero .lead { opacity: 0.92; }
+
+    .about-section { padding: 3rem 0; }
+    @media (max-width: 576px) {
+      .about-hero { padding: 2.25rem 0 2rem; }
+      .about-hero h1 { font-size: 1.75rem; }
+      .about-section { padding: 2rem 0; }
+    }
+
+    .service-card {
+      border: 1px solid #e9ecef;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      height: 100%;
+      background: #fff;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(13, 110, 253, .12);
+    }
+    .service-icon {
+      width: 54px; height: 54px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      background: #e7f1ff;
+      color: #0d6efd;
+      margin-bottom: 1rem;
+    }
+
+    .audience-pill {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: #f1f6ff;
+      border: 1px solid #d6e4ff;
+      color: #084298;
+      border-radius: 999px;
+      padding: .55rem 1rem;
+      font-size: .92rem;
+      font-weight: 600;
+      margin: .25rem;
+    }
+
+    .step-number {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: #0d6efd; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0;
+    }
+
+    .diaspora-panel {
+      background: linear-gradient(135deg, #084298 0%, #0d6efd 100%);
+      color: #fff;
+      border-radius: 1.25rem;
+      padding: 2rem;
+    }
+    @media (max-width: 576px) {
+      .diaspora-panel { padding: 1.5rem; }
+    }
+
+    .stat-number { font-size: 1.9rem; font-weight: 800; color: #0d6efd; }
+    @media (max-width: 576px) { .stat-number { font-size: 1.5rem; } }
+
+    .cta-band {
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+      border-bottom: 1px solid #e9ecef;
+      padding: 2.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     COPY YOUR EXISTING NAVBAR / HEADER HERE (with your logo)
+     From listing.html or index.html — e.g.:
+     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+       <div class="container">
+         <a class="navbar-brand" href="{{ url_for('index') }}">
+           <img src="{{ url_for('static', filename='images/logo.png') }}" alt="HouseHuntUG" height="40">
+         </a>
+         ...
+       </div>
+     </nav>
+     ============================================================ -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="HouseHuntUG" height="40">
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('houses_for_rent') }}">For Rent</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('houses_for_sale') }}">For Sale</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('land_for_sale') }}">Land</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('spaces_to_let') }}">Spaces</a></li>
+        <li class="nav-item"><a class="nav-link active" href="{{ url_for('about_us') }}">About</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="about-hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-light text-primary mb-3 px-3 py-2">
+          🏠 Uganda's trusted property connection platform
+        </span>
+        <h1 class="mb-3">We connect landlords, brokers &amp; buyers — locally and from the diaspora.</h1>
+        <p class="lead mb-0">
+          HouseHuntUG is the online marketplace that brings together tenants, buyers, landlords,
+          house brokers and land owners across Uganda — with live video tours for people abroad.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MISSION ================= -->
+<section class="about-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 text-center">
+        <h2 class="fw-bold mb-3">Our Mission</h2>
+        <p class="fs-5 text-muted mb-0">
+          To make finding, renting and buying property in Uganda <strong>simple, transparent and
+          trustworthy</strong> — whether you're in Kampala or living abroad. We remove the
+          middlemen, cut through the noise, and let you see the real property before you commit.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="about-section bg-light">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">What We Do</h2>
+      <p class="text-muted">One platform, four ways to connect property with people.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card">
+          <div class="service-icon">🔑</div>
+          <h5 class="fw-bold">Houses for Rent</h5>
+          <p class="text-muted mb-0 small">
+            Connect tenants with landlords and brokers. Browse verified rentals in your town
+            and district.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card">
+          <div class="service-icon">🏡</div>
+          <h5 class="fw-bold">Houses for Sale</h5>
+          <p class="text-muted mb-0 small">
+            Buyers meet owners and brokers selling homes — with real photos, prices and
+            direct contact.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card">
+          <div class="service-icon">🌍</div>
+          <h5 class="fw-bold">Land for Sale</h5>
+          <p class="text-muted mb-0 small">
+            Land owners list plots with size, tenure and location so buyers can compare
+            honestly.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card">
+          <div class="service-icon">🏢</div>
+          <h5 class="fw-bold">Spaces to Let</h5>
+          <p class="text-muted mb-0 small">
+            Shops, offices, warehouses and event spaces — connect space owners with
+            businesses and event planners.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHO WE SERVE ================= -->
+<section class="about-section">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-5">
+        <h2 class="fw-bold mb-3">Who We Serve</h2>
+        <p class="text-muted">
+          HouseHuntUG is built for everyone in the property chain — the people who own
+          property, the people who sell it, and the people who need it.
+        </p>
+      </div>
+      <div class="col-lg-7">
+        <div>
+          <span class="audience-pill">👤 Tenants looking for a home</span>
+          <span class="audience-pill">🛒 Local buyers of houses &amp; land</span>
+          <span class="audience-pill">🏠 Landlords renting out property</span>
+          <span class="audience-pill">🤝 House brokers &amp; agents</span>
+          <span class="audience-pill">🌾 Land owners selling plots</span>
+          <span class="audience-pill">✈️ Diaspora Ugandans buying back home</span>
+          <span class="audience-pill">🏪 Business owners seeking space</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIASPORA + LIVE VIDEO TOUR ================= -->
+<section class="about-section bg-light">
+  <div class="container">
+    <div class="diaspora-panel">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="badge bg-light text-primary mb-3 px-3 py-2">✈️ For the Diaspora</span>
+          <h2 class="fw-bold mb-3">Buy property in Uganda — from anywhere in the world.</h2>
+          <p class="mb-4" style="opacity:.92;">
+            Living abroad shouldn't stop you from owning property back home. We connect
+            diaspora buyers with trusted landlords, brokers and land owners — and we walk
+            you through the property <strong>live on video</strong> before you spend a shilling.
+          </p>
+          <a href="{{ url_for('request_tour_form') }}" class="btn btn-light btn-lg fw-semibold">
+            🎥 Request a Live Video Tour
+          </a>
+        </div>
+        <div class="col-lg-5">
+          <div class="bg-white bg-opacity-10 rounded-4 p-4">
+            <h6 class="fw-bold mb-3">How the live tour works</h6>
+            <div class="d-flex gap-3 mb-3">
+              <div class="step-number">1</div>
+              <div>
+                <strong>You request a tour</strong>
+                <div class="small" style="opacity:.85;">Send us your WhatsApp number.</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3 mb-3">
+              <div class="step-number">2</div>
+              <div>
+                <strong>We schedule a time</strong>
+                <div class="small" style="opacity:.85;">We coordinate with the owner/broker.</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3 mb-3">
+              <div class="step-number">3</div>
+              <div>
+                <strong>Live video walkthrough</strong>
+                <div class="small" style="opacity:.85;">See every room, the land, the neighbourhood.</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <div class="step-number">4</div>
+              <div>
+                <strong>Decide with confidence</strong>
+                <div class="small" style="opacity:.85;">Then connect directly with the owner.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY US ================= -->
+<section class="about-section">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Why Choose HouseHuntUG</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card text-center">
+          <div class="service-icon mx-auto">✅</div>
+          <h6 class="fw-bold">Real Listings</h6>
+          <p class="text-muted small mb-0">Every property has real photos, a real price and a
+            real contact.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card text-center">
+          <div class="service-icon mx-auto">🎥</div>
+          <h6 class="fw-bold">Live Video Tours</h6>
+          <p class="text-muted small mb-0">See the property before you travel or pay —
+            built for the diaspora.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card text-center">
+          <div class="service-icon mx-auto">🤝</div>
+          <h6 class="fw-bold">Direct Connection</h6>
+          <p class="text-muted small mb-0">Talk directly to landlords, brokers and owners —
+            no endless middlemen.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="service-card text-center">
+          <div class="service-icon mx-auto">📍</div>
+          <h6 class="fw-bold">Local Knowledge</h6>
+          <p class="text-muted small mb-0">Listings across Uganda's towns and districts,
+            with maps and locations.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS BAND ================= -->
+<section class="cta-band">
+  <div class="container">
+    <div class="row text-center g-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-number">4</div>
+        <div class="text-muted small">Property categories</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-number">🇺🇬</div>
+        <div class="text-muted small">Nationwide coverage</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-number">🎥</div>
+        <div class="text-muted small">Live video tours</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-number">🌍</div>
+        <div class="text-muted small">Diaspora-friendly</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="about-section">
+  <div class="container">
+    <div class="row justify-content-center text-center">
+      <div class="col-lg-8">
+        <h2 class="fw-bold mb-3">Ready to find your next property?</h2>
+        <p class="text-muted mb-4">
+          Whether you're renting, buying, selling or listing — start on HouseHuntUG today.
+        </p>
+        <div class="d-grid d-sm-flex gap-2 justify-content-center">
+          <a href="{{ url_for('houses_for_rent') }}" class="btn btn-primary btn-lg px-4">
+            Browse Properties
+          </a>
+          <a href="{{ url_for('register_landlord') }}" class="btn btn-outline-primary btn-lg px-4">
+            List Your Property
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     COPY YOUR EXISTING FOOTER HERE (from listing.html/index.html)
+     ============================================================ -->
+<footer class="bg-dark text-white py-4">
+  <div class="container text-center">
+    <p class="mb-0 small">© {{ 2024 }} HouseHuntUG — Connecting Uganda's property community.</p>
+  </div>
+</footer>
+
+<!-- ============================================================
+     COPY YOUR EXISTING JS SCRIPTS HERE (Bootstrap bundle, etc.)
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
