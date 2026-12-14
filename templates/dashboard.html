@@ -25,6 +25,40 @@
     .status { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
     .status.available { background: #efe; }
     .status.taken, .status.sold { background: #fee; }
+
+    /* ---- Share profile block (6.1) ---- */
+    .share-box {
+      background: #f0f7ff; border: 1px solid #cfe3ff; border-radius: 10px;
+      padding: 16px; margin: 16px 0;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .share-box strong { color: #0a7; }
+    .share-box input[type="text"] {
+      flex: 1; min-width: 240px; padding: 8px; border: 1px solid #ccc;
+      border-radius: 6px; font-size: 14px; background: #fff;
+      width: 100%; box-sizing: border-box;
+    }
+    .share-btn {
+      padding: 9px 16px; border-radius: 6px; cursor: pointer;
+      font-weight: 600; font-size: 14px; text-decoration: none;
+      display: inline-block; text-align: center;
+    }
+    .share-copy   { background: #0a7; color: #fff; border: none; }
+    .share-open   { background: #fff; color: #0a7; border: 1px solid #0a7; }
+    .share-wa     { background: #25D366; color: #fff; border: none; }
+
+    /* ---- Mobile scaling ---- */
+    @media (max-width: 640px) {
+      .wrap { margin: 16px auto; padding: 0 12px; }
+      h1 { font-size: 1.4rem; }
+      .actions { gap: 8px; }
+      .btn-primary, .btn-secondary { padding: 9px 12px; font-size: 13px; }
+      .grid { grid-template-columns: 1fr; }
+      .share-box { flex-direction: column; align-items: stretch; }
+      .share-box input[type="text"] { min-width: 0; }
+      .share-btn { width: 100%; box-sizing: border-box; }
+      .share-box strong { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -45,6 +79,24 @@
     {% endfor %}
     <a href="{{ url_for('profile') }}" class="btn-secondary">Profile</a>
     <a href="{{ url_for('logout') }}" class="btn-secondary">Logout</a>
+  </div>
+
+  <!-- ===== Share profile link (6.1) ===== -->
+  <div class="share-box">
+    <strong>🔗 Your public profile:</strong>
+    <input type="text" id="profileUrlInput" readonly
+           value="{{ landlord_url(landlord) }}">
+    <button type="button" class="share-btn share-copy" onclick="copyProfileUrl(this)">
+      Copy link
+    </button>
+    <a href="{{ url_for('landlord_profile', landlord_id=landlord.id, slug=landlord.slug) }}"
+       target="_blank" class="share-btn share-open">
+      Open profile
+    </a>
+    <a href="https://wa.me/?text={{ 'Check out my property listings: '|urlencode }}{{ landlord_url(landlord)|urlencode }}"
+       target="_blank" class="share-btn share-wa">
+      Share on WhatsApp
+    </a>
   </div>
 
   <hr style="margin:30px 0;">
@@ -103,5 +155,21 @@
   {% endif %}
 
 </div>
+
+<script>
+function copyProfileUrl(btn) {
+  const input = document.getElementById('profileUrlInput');
+  input.select();
+  input.setSelectionRange(0, 99999);
+  try {
+    navigator.clipboard.writeText(input.value);
+  } catch (e) {
+    document.execCommand('copy');
+  }
+  const old = btn.textContent;
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = old, 1500);
+}
+</script>
 </body>
 </html>
