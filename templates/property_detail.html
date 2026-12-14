@@ -63,11 +63,23 @@
       </p>
       {% if landlord %}
         <hr>
-        <p style="margin:8px 0;"><b>{{ landlord.name }}</b></p>
+        <p style="margin:8px 0;">
+          <b>
+            <a href="{{ url_for('landlord_profile', landlord_id=landlord.id, slug=landlord.slug) }}"
+               style="color:#0a7;text-decoration:none;">
+              {{ landlord.name }}
+            </a>
+          </b>
+        </p>
         <p style="margin:8px 0;">📞 {{ landlord.phone }}</p>
         <a class="btn-wa" target="_blank"
            href="https://wa.me/{{ landlord.phone|replace('+','')|replace(' ','') }}">
            WhatsApp Landlord</a>
+        <a href="{{ url_for('landlord_profile', landlord_id=landlord.id, slug=landlord.slug) }}"
+           style="display:block;text-align:center;margin-top:8px;padding:10px;
+                  border:1px solid #0a7;color:#0a7;border-radius:6px;text-decoration:none;">
+           View all properties
+        </a>
       {% endif %}
     </aside>
   </div>
