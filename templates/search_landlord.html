@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Landlord search · HouseHunt UG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #fafafa; margin: 0; color: #222; }
+    .wrap { max-width: 900px; margin: 30px auto; padding: 0 16px; }
+    .searchbar { display: flex; gap: 8px; margin: 16px 0; }
+    .searchbar input { flex: 1; padding: 10px; border: 1px solid #ccc;
+                        border-radius: 6px; font-size: 15px; }
+    .searchbar button { padding: 10px 20px; background: #0a7; color: #fff;
+                        border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .result { display: block; text-decoration: none; color: inherit;
+              background: #fff; border: 1px solid #eee; border-radius: 10px;
+              padding: 14px 18px; margin: 10px 0;
+              box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+    .result:hover { border-color: #0a7; }
+    .name { font-weight: 700; font-size: 16px; color: #0a7; }
+    .loc  { color: #666; font-size: 14px; margin-top: 4px; }
+    .empty { padding: 40px; text-align: center; color: #666;
+             background: #f7f7f7; border-radius: 10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a href="{{ url_for('index') }}" style="color:#0a7;text-decoration:none;">← Back to Home</a>
+  <h1 style="margin:14px 0 6px;">Find a landlord</h1>
+  <p style="color:#666;margin:0 0 14px;">
+    Search by name, town, district, or phone number.
+  </p>
+
+  <form method="get" class="searchbar">
+    <input type="text" name="q" placeholder="e.g. Mukasa, Kampala, 0703…"
+           value="{{ q }}" autofocus>
+    <button type="submit">Search</button>
+  </form>
+
+  {% if q %}
+    <p style="color:#666;">{{ results|length }} landlord(s) found for “{{ q }}”</p>
+    {% if not results %}
+      <div class="empty"><p style="font-size:18px;">No landlords match your search.</p></div>
+    {% endif %}
+    {% for ll in results %}
+      <a class="result"
+         href="{{ url_for('landlord_profile', landlord_id=ll.id, slug=ll.slug) }}">
+        <div class="name">{{ ll.name }}</div>
+        <div class="loc">📍 {{ ll.town }}, {{ ll.district }}</div>
+      </a>
+    {% endfor %}
+  {% endif %}
+</div>
+</body>
+</html>
