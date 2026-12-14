@@ -18,6 +18,14 @@
               padding: 10px; border-radius: 6px; text-decoration: none; margin-top: 8px; }
     table { border-collapse: collapse; }
     td { padding: 4px 12px 4px 0; }
+    .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+                 gap: 16px; }
+    .more-card { text-decoration: none; color: inherit; border: 1px solid #eee;
+                 border-radius: 10px; overflow: hidden; background: #fff;
+                 box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+    .more-card img, .more-card .noimg { width: 100%; height: 140px;
+                                        object-fit: cover; background: #ddd; }
+    .more-card .body { padding: 10px; }
   </style>
 </head>
 <body>
@@ -83,6 +91,34 @@
       {% endif %}
     </aside>
   </div>
+
+  {% if more %}
+    <h2 style="margin:30px 0 12px;font-size:20px;">
+      More from {{ landlord.name }}
+    </h2>
+    <div class="more-grid">
+      {% for item in more %}
+        <a href="{{ url_for('property_detail', pid=item.id) }}" class="more-card">
+          {% if item.image_urls %}
+            <img src="{{ item.image_urls[0] }}" alt="{{ item.title }}">
+          {% else %}
+            <div class="noimg"></div>
+          {% endif %}
+          <div class="body">
+            <div style="font-size:12px;color:#0a7;font-weight:600;text-transform:uppercase;">
+              {{ item.property_type_label }}
+            </div>
+            <div style="margin:4px 0;font-size:15px;font-weight:600;">{{ item.title }}</div>
+            <div style="color:#666;font-size:13px;">{{ item.town }}, {{ item.district }}</div>
+            <div style="font-weight:700;margin-top:6px;">
+              {{ item.price_label }} {{ '{:,.0f}'.format(item.price) }}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
 </div>
 </body>
 </html>
