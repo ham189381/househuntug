@@ -855,6 +855,13 @@ def sitemap():
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for page in pages:
         xml.append(f'<url><loc>{url_for(page, _external=True)}</loc></url>')
+    # Add public landlord profiles
+    for landlord in Landlord.query.all():
+        profile_url = url_for('landlord_profile',
+                              landlord_id=landlord.id,
+                              slug=landlord.slug,
+                              _external=True)
+        xml.append(f'<url><loc>{profile_url}</loc></url>')
     xml.append('</urlset>')
     return Response('\n'.join(xml), mimetype='application/xml')
 
