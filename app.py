@@ -116,6 +116,12 @@ class Landlord(db.Model):
         return {'id': self.id, 'phone': self.phone, 'name': self.name,
                 'district': self.district, 'town': self.town}
 
+    @property
+    def slug(self):
+        safe_name = re.sub(r'[^a-zA-Z0-9]+', '-', self.name or '').strip('-').lower()
+        safe_name = safe_name[:60] or 'landlord'
+        return f"{safe_name}-{self.id}"
+
 
 class House(db.Model):
     """Legacy model — kept for existing houses for rent"""
@@ -765,6 +771,55 @@ def diaspora():
     return render_template("diaspora.html")
 
 
+# ==================== Public Landlord Profiles ====================
+
+@app.route('/landlord/<int:landlord_id>')
+@app.route('/landlord/<int:landlord_id>/<slug>')
+def landlord_profile(landlord_id, slug=None):
+    """
+    Public profile page for a registered landlord.
+    Accessible at /landlord/<id> or the SEO-friendly /landlord/<id>/<slug>.
+    """
+    landlord = Landlord.query.get_or_404(landlord_id)
+
+    # If a slug was supplied but doesn't match, redirect to the canonical URL
+    if slug is not None and slug != landlord.slug:
+        return redirect(url_for('landlord_profile',
+                                landlord_id=landlord.id,
+                                slug=landlord.slug), code=301)
+
+    # If no slug was supplied, redirect to the canonical slugged URL
+    if slug is None:
+        return redirect(url_for('landlord_profile',
+                                landlord_id=landlord.id,
+                                slug=landlord.slug), code=301)
+
+    properties = (Property.query
+                  .filter_by(landlord_phone=landlord.phone)
+                  .filter(Property.status == 'available')
+                  .order_by(Property.created_at.desc())
+                  .all())
+
+    houses = (House.query
+              .filter_by(landlord_phone=landlord.phone)
+              .filter(House.status == 'available')
+              .order_by(House.created_at.desc())
+              .all())
+
+    grouped = {
+        'house_rent': [p for p in properties if p.property_type == 'house_rent'],
+        'house_sale': [p for p in properties if p.property_type == 'house_sale'],
+        'land_sale':  [p for p in properties if p.property_type == 'land_sale'],
+        'space_let':  [p for p in properties if p.property_type == 'space_let'],
+    }
+
+    return render_template('landlord_profile.html',
+                           landlord=landlord,
+                           properties=properties,
+                           grouped=grouped,
+                           houses=houses)
+
+
 # ==================== Video Tour ====================
 TOUR_WHATSAPP_NUMBER = os.environ.get('TOUR_WHATSAPP_NUMBER', '256703446623')
 
@@ -843,9 +898,16 @@ def utility_processor():
     def cloudinary_configured():
         return CLOUDINARY_CONFIGURED
 
+    def landlord_url(landlord):
+        return url_for('landlord_profile',
+                       landlord_id=landlord.id,
+                       slug=landlord.slug,
+                       _external=True)
+
     return dict(get_unique_towns=get_unique_towns,
                 get_unique_districts=get_unique_districts,
                 cloudinary_configured=cloudinary_configured,
+                landlord_url=landlord_url,
                 PROPERTY_TYPES=PROPERTY_TYPES)
 
 
