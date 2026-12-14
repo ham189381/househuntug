@@ -754,6 +754,12 @@ def contact_us():
     return render_template('index.html')
 
 
+@app.route('/about_us')
+def about_us():
+    return render_template('about.html')
+
+
+
 @app.route("/diaspora")
 def diaspora():
     return render_template("diaspora.html")
