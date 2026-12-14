@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="mb-4">{{ heading }}</h1>
+
+  <div class="row g-4">
+    {% for item in items %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ url_for('property_detail', pid=item.id) }}"
+         class="text-decoration-none text-dark">
+        <div class="card h-100 shadow-sm property-card">
+
+          {# Image #}
+          {% if item.image_urls %}
+            <img src="{{ item.image_urls[0] }}"
+                 class="card-img-top"
+                 style="height:200px;object-fit:cover;"
+                 alt="{{ item.title }}">
+          {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                 style="height:200px;">
+              <span class="text-muted">No image</span>
+            </div>
+          {% endif %}
+
+          <div class="card-body">
+            {# Type badge #}
+            <span class="badge bg-secondary mb-2">
+              {{ item.property_type_label }}
+            </span>
+
+            {% if item.status != 'available' %}
+              <span class="badge bg-danger mb-2 text-uppercase">
+                {{ item.status }}
+              </span>
+            {% endif %}
+
+            <h5 class="card-title">{{ item.title }}</h5>
+            <p class="card-text text-muted small mb-1">
+              📍 {{ item.town }}, {{ item.district }}
+            </p>
+
+            {# Price #}
+            <p class="fw-bold text-primary mb-1">
+              {{ item.price_label }} {{ "{:,.0f}".format(item.price) }}
+            </p>
+
+            {# Type-specific quick facts #}
+            {% if item.property_type in ('house_rent', 'house_sale') %}
+              <p class="small text-muted mb-0">
+                🛏 {{ item.bedrooms or 0 }} bed &nbsp;·&nbsp;
+                🛁 {{ item.bathrooms or 0 }} bath
+                {% if item.furnished %} &nbsp;·&nbsp; Furnished{% endif %}
+              </p>
+            {% elif item.property_type == 'land_sale' %}
+              <p class="small text-muted mb-0">
+                📐 {{ item.size or '—' }}
+                {% if item.tenure %} &nbsp;·&nbsp; {{ item.tenure }}{% endif %}
+              </p>
+            {% elif item.property_type == 'space_let' %}
+              <p class="small text-muted mb-0">
+                🏢 {{ item.space_type or 'Space' }}
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+    {% else %}
+      <div class="col-12">
+        <p class="text-muted text-center">No listings yet.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
