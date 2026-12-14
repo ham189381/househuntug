@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ landlord.name }} · Properties in {{ landlord.town }}, {{ landlord.district }} · HouseHunt UG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #fafafa; margin: 0; color: #222; }
+    .wrap { max-width: 1200px; margin: 30px auto; padding: 0 16px; }
+    .profile-head { background: #fff; border: 1px solid #eee; border-radius: 10px;
+                    padding: 22px; margin-bottom: 22px;
+                    box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+    .profile-head h1 { margin: 0 0 6px; }
+    .profile-head .loc { color: #666; margin: 0 0 14px; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 6px;
+           text-decoration: none; font-weight: 600; }
+    .btn-wa { background: #25D366; color: #fff; }
+    .btn-call { background: #0a7; color: #fff; }
+    h2 { margin: 28px 0 12px; font-size: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px; }
+    .card { text-decoration: none; color: inherit; border: 1px solid #eee;
+            border-radius: 10px; overflow: hidden; background: #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+    .card img, .card .noimg { width: 100%; height: 180px; object-fit: cover; background: #ddd; }
+    .card .body { padding: 12px; }
+    .ptype { font-size: 12px; color: #0a7; font-weight: 600; text-transform: uppercase; }
+    .title { margin: 6px 0; font-size: 16px; }
+    .loc { margin: 4px 0; color: #666; font-size: 14px; }
+    .price { margin: 8px 0 0; font-weight: 700; }
+    .meta { margin: 6px 0 0; font-size: 13px; color: #888; }
+    .empty { padding: 40px; text-align: center; background: #f7f7f7; border-radius: 10px; color: #666; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <a href="{{ url_for('index') }}" style="color:#0a7;text-decoration:none;">← Back to Home</a>
+
+  <!-- Profile header -->
+  <div class="profile-head" style="margin-top:14px;">
+    <h1>{{ landlord.name }}</h1>
+    <p class="loc">📍 {{ landlord.town }}, {{ landlord.district }}</p>
+    <a class="btn btn-call" href="tel:{{ landlord.phone }}">📞 Call</a>
+    <a class="btn btn-wa" target="_blank"
+       href="https://wa.me/{{ landlord.phone|replace('+','')|replace(' ','') }}">
+       💬 WhatsApp
+    </a>
+  </div>
+
+  {# ---------- Houses for Rent ---------- #}
+  {% if grouped.house_rent %}
+    <h2>Houses for Rent ({{ grouped.house_rent|length }})</h2>
+    <div class="grid">
+      {% for p in grouped.house_rent %}
+        <a href="{{ url_for('property_detail', pid=p.id) }}" class="card">
+          {% if p.image_urls %}<img src="{{ p.image_urls[0] }}" alt="{{ p.title }}">{% else %}<div class="noimg"></div>{% endif %}
+          <div class="body">
+            <div class="ptype">{{ p.property_type_label }}</div>
+            <h3 class="title">{{ p.title }}</h3>
+            <p class="loc">{{ p.town }}, {{ p.district }}</p>
+            <p class="price">{{ p.price_label }} {{ '{:,.0f}'.format(p.price) }}</p>
+            <p class="meta">
+              {% if p.bedrooms %}{{ p.bedrooms }} bed · {% endif %}
+              {% if p.bathrooms %}{{ p.bathrooms }} bath{% endif %}
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# ---------- Houses for Sale ---------- #}
+  {% if grouped.house_sale %}
+    <h2>Houses for Sale ({{ grouped.house_sale|length }})</h2>
+    <div class="grid">
+      {% for p in grouped.house_sale %}
+        <a href="{{ url_for('property_detail', pid=p.id) }}" class="card">
+          {% if p.image_urls %}<img src="{{ p.image_urls[0] }}" alt="{{ p.title }}">{% else %}<div class="noimg"></div>{% endif %}
+          <div class="body">
+            <div class="ptype">{{ p.property_type_label }}</div>
+            <h3 class="title">{{ p.title }}</h3>
+            <p class="loc">{{ p.town }}, {{ p.district }}</p>
+            <p class="price">{{ p.price_label }} {{ '{:,.0f}'.format(p.price) }}</p>
+            <p class="meta">
+              {% if p.bedrooms %}{{ p.bedrooms }} bed · {% endif %}
+              {% if p.bathrooms %}{{ p.bathrooms }} bath{% endif %}
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# ---------- Land for Sale ---------- #}
+  {% if grouped.land_sale %}
+    <h2>Land for Sale ({{ grouped.land_sale|length }})</h2>
+    <div class="grid">
+      {% for p in grouped.land_sale %}
+        <a href="{{ url_for('property_detail', pid=p.id) }}" class="card">
+          {% if p.image_urls %}<img src="{{ p.image_urls[0] }}" alt="{{ p.title }}">{% else %}<div class="noimg"></div>{% endif %}
+          <div class="body">
+            <div class="ptype">{{ p.property_type_label }}</div>
+            <h3 class="title">{{ p.title }}</h3>
+            <p class="loc">{{ p.town }}, {{ p.district }}</p>
+            <p class="price">{{ p.price_label }} {{ '{:,.0f}'.format(p.price) }}</p>
+            <p class="meta">
+              {% if p.size %}{{ p.size }} · {% endif %}
+              {% if p.tenure %}{{ p.tenure }}{% endif %}
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# ---------- Spaces to Let ---------- #}
+  {% if grouped.space_let %}
+    <h2>Spaces to Let ({{ grouped.space_let|length }})</h2>
+    <div class="grid">
+      {% for p in grouped.space_let %}
+        <a href="{{ url_for('property_detail', pid=p.id) }}" class="card">
+          {% if p.image_urls %}<img src="{{ p.image_urls[0] }}" alt="{{ p.title }}">{% else %}<div class="noimg"></div>{% endif %}
+          <div class="body">
+            <div class="ptype">{{ p.property_type_label }}</div>
+            <h3 class="title">{{ p.title }}</h3>
+            <p class="loc">{{ p.town }}, {{ p.district }}</p>
+            <p class="price">{{ p.price_label }} {{ '{:,.0f}'.format(p.price) }}</p>
+            <p class="meta">{% if p.space_type %}{{ p.space_type }}{% endif %}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# ---------- Legacy houses for rent ---------- #}
+  {% if houses %}
+    <h2>Other Houses for Rent ({{ houses|length }})</h2>
+    <div class="grid">
+      {% for h in houses %}
+        <a href="{{ url_for('house_detail', house_id=h.id) }}" class="card">
+          {% if h.image_urls %}<img src="{{ h.image_urls[0] }}" alt="{{ h.house_name }}">{% else %}<div class="noimg"></div>{% endif %}
+          <div class="body">
+            <div class="ptype">House for Rent</div>
+            <h3 class="title">{{ h.house_name }}</h3>
+            <p class="loc">{{ h.town }}, {{ h.district }}</p>
+            <p class="price">UGX {{ '{:,.0f}'.format(h.rent_price) }}/month</p>
+            <p class="meta">
+              {% if h.bedrooms %}{{ h.bedrooms }} bed · {% endif %}
+              {% if h.bathrooms %}{{ h.bathrooms }} bath{% endif %}
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if not properties and not houses %}
+    <div class="empty" style="margin-top:24px;">
+      <p style="font-size:18px;">This landlord has no available properties right now.</p>
+    </div>
+  {% endif %}
+
+</div>
+</body>
+</html>
