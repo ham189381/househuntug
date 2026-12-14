@@ -296,6 +296,24 @@ def cloudinary_status():
     return jsonify(get_cloudinary_status())
 
 
+
+@app.route('/search-landlord')
+def search_landlord():
+    q = request.args.get('q', '').strip()
+    results = []
+    if q:
+        results = (Landlord.query
+                   .filter(db.or_(
+                       Landlord.name.ilike(f'%{q}%'),
+                       Landlord.phone.ilike(f'%{q}%'),
+                       Landlord.town.ilike(f'%{q}%'),
+                       Landlord.district.ilike(f'%{q}%'),
+                   ))
+                   .order_by(Landlord.name.asc())
+                   .limit(30).all())
+    return render_template('search_landlord.html', q=q, results=results)
+
+
 # ==================== Auth Routes ====================
 
 @app.route('/landlord/register', methods=['GET', 'POST'])
@@ -425,7 +443,14 @@ def add_house():
 def house_detail(house_id):
     house = House.query.get_or_404(house_id)
     landlord = Landlord.query.filter_by(phone=house.landlord_phone).first()
-    return render_template('detail.html', house=house, landlord=landlord)
+    more = (House.query
+            .filter(House.landlord_phone == house.landlord_phone,
+                    House.id != house.id,
+                    House.status == 'available')
+            .order_by(House.created_at.desc())
+            .limit(6).all())
+    return render_template('detail.html', house=house, landlord=landlord, more=more)
+
 
 
 @app.route('/house/edit/<int:house_id>', methods=['GET', 'POST'])
@@ -598,7 +623,13 @@ def add_property(ptype=None):
 def property_detail(pid):
     prop = Property.query.get_or_404(pid)
     landlord = Landlord.query.filter_by(phone=prop.landlord_phone).first()
-    return render_template('property_detail.html', prop=prop, landlord=landlord)
+    more = (Property.query
+            .filter(Property.landlord_phone == prop.landlord_phone,
+                    Property.id != prop.id,
+                    Property.status == 'available')
+            .order_by(Property.created_at.desc())
+            .limit(6).all())
+    return render_template('property_detail.html', prop=prop, landlord=landlord, more=more)
 
 
 @app.route('/property/<int:pid>/edit', methods=['GET', 'POST'])
@@ -864,7 +895,6 @@ def sitemap():
         xml.append(f'<url><loc>{profile_url}</loc></url>')
     xml.append('</urlset>')
     return Response('\n'.join(xml), mimetype='application/xml')
-
 
 @app.route('/robots.txt')
 def robots():
