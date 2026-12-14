@@ -314,7 +314,16 @@
         <div class="landlord-section">
             <h3>👤 Landlord Information</h3>
             <div class="contact-info">
-                <p><strong>Name:</strong> {{ house.landlord.name if house.landlord else 'Unknown' }}</p>
+                <p><strong>Name:</strong>
+                    {% if house.landlord %}
+                        <a href="{{ url_for('landlord_profile', landlord_id=house.landlord.id, slug=house.landlord.slug) }}"
+                           style="color:#667eea;text-decoration:none;font-weight:600;">
+                            {{ house.landlord.name }}
+                        </a>
+                    {% else %}
+                        Unknown
+                    {% endif %}
+                </p>
                 <p><strong>📞 Phone:</strong> {{ house.landlord.phone if house.landlord else 'Unknown' }}</p>
                 <p><strong>📍 Location:</strong> {{ house.landlord.district if house.landlord else 'Unknown' }}, {{ house.landlord.town if house.landlord else 'Unknown' }}</p>
             </div>
@@ -322,6 +331,10 @@
             <div class="action-buttons">
                 <a href="tel:{{ house.landlord.phone }}" class="btn-contact">📞 Call Landlord</a>
                 <a href="https://wa.me/{{ house.landlord.phone }}" class="btn-contact" style="background: #25D366;" target="_blank">💬 WhatsApp</a>
+                <a href="{{ url_for('landlord_profile', landlord_id=house.landlord.id, slug=house.landlord.slug) }}"
+                   class="btn-contact" style="background:#667eea;">
+                   🏠 View all listings
+                </a>
             </div>
             {% endif %}
         </div>
