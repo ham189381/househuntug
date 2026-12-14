@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ prop.title }} · HouseHunt UG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #fafafa; margin: 0; color: #222; }
+    .wrap { max-width: 1000px; margin: 30px auto; padding: 0 16px; }
+    .ptype { color: #0a7; font-weight: 600; text-transform: uppercase; font-size: 13px; margin: 0; }
+    .imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+            gap: 8px; margin: 16px 0; }
+    .imgs img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+    .cols { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    aside { background: #f7f7f7; border-radius: 10px; padding: 18px; }
+    .btn-wa { display: block; text-align: center; background: #25D366; color: #fff;
+              padding: 10px; border-radius: 6px; text-decoration: none; margin-top: 8px; }
+    table { border-collapse: collapse; }
+    td { padding: 4px 12px 4px 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a href="{{ url_for('dashboard') if session.get('landlord_phone') else url_for('index') }}"
+     style="color:#0a7;text-decoration:none;">← Back</a>
+
+  <h1 style="margin:10px 0 4px;">{{ prop.title }}</h1>
+  <p class="ptype">{{ prop.property_type_label }} · {{ prop.status|upper }}</p>
+  <p style="color:#666;margin:6px 0 16px;">{{ prop.town }}, {{ prop.district }}</p>
+
+  {% if prop.image_urls %}
+    <div class="imgs">
+      {% for img in prop.image_urls %}
+        <img src="{{ img }}">
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if prop.video_url %}
+    <video controls src="{{ prop.video_url }}"
+           style="width:100%;max-height:420px;border-radius:8px;margin-bottom:18px;"></video>
+  {% endif %}
+
+  <div class="cols">
+    <div>
+      <h3>Description</h3>
+      <p style="white-space:pre-line;line-height:1.6;">{{ prop.description }}</p>
+      <h3>Details</h3>
+      <table>
+        {% if prop.bedrooms %}<tr><td>Bedrooms</td><td><b>{{ prop.bedrooms }}</b></td></tr>{% endif %}
+        {% if prop.bathrooms %}<tr><td>Bathrooms</td><td><b>{{ prop.bathrooms }}</b></td></tr>{% endif %}
+        {% if prop.furnished %}<tr><td>Furnished</td><td><b>Yes</b></td></tr>{% endif %}
+        {% if prop.size %}<tr><td>Size</td><td><b>{{ prop.size }}</b></td></tr>{% endif %}
+        {% if prop.tenure %}<tr><td>Tenure</td><td><b>{{ prop.tenure }}</b></td></tr>{% endif %}
+        {% if prop.space_type %}<tr><td>Space Type</td><td><b>{{ prop.space_type }}</b></td></tr>{% endif %}
+        {% if prop.lease_terms %}<tr><td>Lease</td><td><b>{{ prop.lease_terms }}</b></td></tr>{% endif %}
+      </table>
+    </div>
+    <aside>
+      <p style="font-size:22px;font-weight:800;margin:0 0 4px;">
+        {{ prop.price_label }} {{ '{:,.0f}'.format(prop.price) }}
+      </p>
+      {% if landlord %}
+        <hr>
+        <p style="margin:8px 0;"><b>{{ landlord.name }}</b></p>
+        <p style="margin:8px 0;">📞 {{ landlord.phone }}</p>
+        <a class="btn-wa" target="_blank"
+           href="https://wa.me/{{ landlord.phone|replace('+','')|replace(' ','') }}">
+           WhatsApp Landlord</a>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+</body>
+</html>
