@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Change Phone Number · HouseHunt UG</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #fafafa; margin: 0; color: #222; }
+    .wrap { max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; font-size: 14px; margin-top: 14px; }
+    input { width: 100%; padding: 10px; border: 1px solid #ccc;
+            border-radius: 6px; font: inherit; box-sizing: border-box; }
+    .btn { background: #0a7; color: #fff; border: none; padding: 12px 22px;
+           border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+    .btn-cancel { padding: 12px 22px; border: 1px solid #ccc; border-radius: 8px;
+                  text-decoration: none; color: #333; display: inline-block; margin-left: 8px;
+                  margin-top: 20px; }
+    .note { background: #fff8e1; border: 1px solid #ffe082; padding: 10px 14px;
+            border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
+    .current { font-size: 14px; color: #555; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Change Phone Number</h2>
+
+  <div class="note">
+    Your phone number is used to log in and is linked to all your properties.
+    Changing it will update every property you've listed.
+  </div>
+
+  <p class="current">Current phone: <strong>{{ landlord.phone }}</strong></p>
+
+  <form method="POST">
+    <label>New Phone Number
+      <input name="new_phone" type="tel" placeholder="e.g. 0703446623" required>
+    </label>
+    <label>Confirm New Phone Number
+      <input name="confirm_phone" type="tel" placeholder="Re-enter new number" required>
+    </label>
+    <label>Current Password (to confirm it's you)
+      <input name="current_password" type="password" required>
+    </label>
+
+    <button type="submit" class="btn">Update Phone Number</button>
+    <a href="{{ url_for('profile') }}" class="btn-cancel">Cancel</a>
+  </form>
+</div>
+</body>
+</html>
