@@ -428,6 +428,69 @@ def profile():
     return render_template('profile.html', landlord=landlord)
 
 
+
+#===riute that enables the change of phone number of a registered user=============
+
+@app.route('/profile/change-phone', methods=['GET', 'POST'])
+@login_required
+def change_phone():
+    landlord = Landlord.query.filter_by(phone=session['landlord_phone']).first()
+    if not landlord:
+        session.clear()
+        flash('Session expired. Please login again.', 'error')
+        return redirect(url_for('landlord_login'))
+
+    if request.method == 'POST':
+        new_phone = (request.form.get('new_phone') or '').strip()
+        confirm_phone = (request.form.get('confirm_phone') or '').strip()
+        current_password = request.form.get('current_password') or ''
+
+        # --- Validation ---
+        if not new_phone:
+            flash('Please enter a new phone number.', 'error')
+            return redirect(url_for('change_phone'))
+        if not re.match(r'^\+?[0-9]{10,15}$', re.sub(r'[\s\-]', '', new_phone)):
+            flash('Please enter a valid phone number (10–15 digits).', 'error')
+            return redirect(url_for('change_phone'))
+        if new_phone != confirm_phone:
+            flash('Phone numbers do not match.', 'error')
+            return redirect(url_for('change_phone'))
+        if new_phone == landlord.phone:
+            flash('New phone number is the same as the current one.', 'info')
+            return redirect(url_for('profile'))
+        if not landlord.check_password(current_password):
+            flash('Current password is incorrect.', 'error')
+            return redirect(url_for('change_phone'))
+        if Landlord.query.filter_by(phone=new_phone).first():
+            flash('That phone number is already registered to another account.', 'error')
+            return redirect(url_for('change_phone'))
+
+        old_phone = landlord.phone
+        try:
+            # 1. Update the landlord's phone
+            landlord.phone = new_phone
+
+            # 2. Cascade to child records (since phone is the FK)
+            House.query.filter_by(landlord_phone=old_phone).update(
+                {'landlord_phone': new_phone})
+            Property.query.filter_by(landlord_phone=old_phone).update(
+                {'landlord_phone': new_phone})
+
+            db.session.commit()
+
+            # 3. Update the session so the user stays logged in
+            session['landlord_phone'] = new_phone
+            session['landlord_name'] = landlord.name
+
+            flash('Phone number updated successfully! Use the new number to log in next time.', 'success')
+            return redirect(url_for('profile'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error updating phone number: {str(e)}', 'error')
+            return redirect(url_for('change_phone'))
+
+    return render_template('change_phone.html', landlord=landlord)
+
 # ==================== Legacy House Routes (kept intact) ====================
 
 @app.route('/house/add', methods=['GET', 'POST'])
